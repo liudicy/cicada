@@ -1,36 +1,39 @@
 #!/usr/bin/env bash
-# Packages the fork build (dev bundle id com.wquguru.cicada.dev, rebranded "Cicada MOD") in build/:
-#   Cicada-Dev-<fver>-macOS-AppleSilicon.dmg     drag-to-Applications installer
-#   Cicada-Dev-<fver>-macOS-AppleSilicon.zip     the bare app
-#   checksums-dev.txt                            SHA-256 of both
-#
-#   scripts/package-dev.sh              build + package
-#   scripts/package-dev.sh -r           also publish a GitHub pre-release on the fork
-#   scripts/package-dev.sh -r v1.1.1.2  …with this tag instead of the auto-bumped one
-#
-# <fver> is the upstream version plus a fork serial (1.1.1.1, 1.1.1.2, …): the running app
-# is stamped with it (CFBundleShortVersionString + LiveSubsFork) so update checks against the
-# fork's releases compare cleanly, and Updater's exact version match still works. The stamp is
-# re-signed with the same ad-hoc designated requirement, so permissions carry over.
-#
-# Publishing needs gh (logged in) and network access to github.com; if that needs a proxy,
-# export HTTPS_PROXY first, e.g.  HTTPS_PROXY=http://127.0.0.1:7890 scripts/package-dev.sh -r
 set -euo pipefail
 cd "$(dirname "$0")/.."
+
+usage() {
+    cat <<'CICADA_HELP'
+Packages the fork build (dev bundle id com.wquguru.cicada.dev, rebranded "Cicada MOD") in build/:
+Cicada-Dev-<fver>-macOS-AppleSilicon.dmg     drag-to-Applications installer
+Cicada-Dev-<fver>-macOS-AppleSilicon.zip     the bare app
+checksums-dev.txt                            SHA-256 of both
+
+scripts/package-dev.sh              build + package
+scripts/package-dev.sh -r           also publish a GitHub pre-release on the fork
+scripts/package-dev.sh -r v1.1.1.2  …with this tag instead of the auto-bumped one
+
+<fver> is the upstream version plus a fork serial (1.1.1.1, 1.1.1.2, …): the running app
+is stamped with it (CFBundleShortVersionString + LiveSubsFork) so update checks against the
+fork's releases compare cleanly, and Updater's exact version match still works. The stamp is
+re-signed with the same ad-hoc designated requirement, so permissions carry over.
+
+Publishing needs gh (logged in) and network access to github.com; if that needs a proxy,
+export HTTPS_PROXY first, e.g.  HTTPS_PROXY=http://127.0.0.1:7890 scripts/package-dev.sh -r
+CICADA_HELP
+}
 
 RELEASE=0
 TAG=""
 while [[ $# -gt 0 ]]; do
     case "$1" in
         -r|--release) RELEASE=1; shift ;;
-        -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
+        -h|--help) usage; exit 0 ;;
         *) TAG="$1"; shift ;;
     esac
 done
 [[ -n "$TAG" && $RELEASE -eq 0 ]] && { echo "A tag only makes sense with -r." >&2; exit 1; }
 
-# The dev build keeps its own bundle id and data, so it installs next to the release app.
-# xcode-select may point at CLT without the SwiftUI macros; prefer full Xcode when present.
 [[ -d /Applications/Xcode.app ]] && export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 scripts/build.sh
 APP=build/Cicada.app
@@ -39,8 +42,6 @@ ID=$(/usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" "$PLIST")
 [[ "$ID" == com.wquguru.cicada.dev ]] || { echo "Not a dev build: $ID" >&2; exit 1; }
 VERSION=$(tr -d '[:space:]' < VERSION)
 
-# The fork version: a manual tag wins; otherwise v<version>.<n+1>, counting the fork's existing
-# releases. Offline without -r, stamp .0 (never offered as an update, clearly a local package).
 if [[ -n "$TAG" ]]; then
     FVER="${TAG#v}"
 elif LAST=$(gh release list --repo liudicy/cicada --limit 100 --json tagName --jq '.[].tagName' 2>/dev/null); then
@@ -54,16 +55,11 @@ fi
 TAG="v$FVER"
 NAME="Cicada-Dev-$FVER-macOS-AppleSilicon"
 
-# Stamp the fork version into the app the packages are made from, then re-seal: the ad-hoc
-# signature covers Info.plist, and Updater verifies the downloaded app with --deep --strict.
 /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $FVER" "$PLIST"
 /usr/libexec/PlistBuddy -c "Delete :LiveSubsFork" "$PLIST" 2>/dev/null || true
 /usr/libexec/PlistBuddy -c "Add :LiveSubsFork string $FVER" "$PLIST"
 codesign --force --sign - --requirements "=designated => identifier \"$ID\"" "$APP" >/dev/null
 
-# The published package is rebranded "Cicada MOD" (display name + MOD icon band) on a copy, so
-# the dev build in build/Cicada.app stays "Cicada Dev" for local driving. Bundle id, data,
-# permissions and the update feed (the Cicada-Dev-* asset names) are deliberately unchanged.
 MODAPP="build/Cicada MOD.app"
 ICONSET=build/AppIcon-mod.iconset
 rm -rf "$MODAPP" "$ICONSET"
@@ -79,8 +75,6 @@ rm -f build/Cicada-Dev-*.dmg build/Cicada-Dev-*.zip build/checksums-dev.txt
 
 ditto -c -k --keepParent "$MODAPP" "build/$NAME.zip"
 
-# Same installer window as the release DMG: background drawn by the app itself, layout from
-# the repo's .DS_Store, staged as "Cicada MOD.app" so it never overwrites the release app.
 rm -rf build/dmg-dev && mkdir -p build/dmg-dev/stage/.background build/dmg-dev/mount
 "$APP/Contents/MacOS/Cicada" --render-dmg-background build/dmg-dev/background.png 1
 "$APP/Contents/MacOS/Cicada" --render-dmg-background build/dmg-dev/background@2x.png 2
@@ -95,7 +89,6 @@ hdiutil attach -quiet -readwrite -noverify -noautoopen -nobrowse -mountpoint bui
 SetFile -a C build/dmg-dev/mount 2>/dev/null || true
 hdiutil detach -quiet build/dmg-dev/mount
 hdiutil convert -quiet build/dmg-dev/rw.dmg -format UDZO -imagekey zlib-level=9 -ov -o "build/$NAME.dmg"
-# Drop the staged and MOD copies so Spotlight and Launch Services don't list extra apps.
 rm -rf build/dmg-dev "$MODAPP" "$ICONSET"
 
 (cd build && shasum -a 256 "$NAME.dmg" "$NAME.zip" > checksums-dev.txt)
@@ -104,7 +97,6 @@ echo "Packaged build/$NAME.dmg, build/$NAME.zip, build/checksums-dev.txt"
 [[ $RELEASE -eq 0 ]] && exit 0
 command -v gh >/dev/null || { echo "gh not found; upload the files in build/ by hand." >&2; exit 1; }
 
-# The tag points at the commit being packaged, so push first.
 git push origin main
 NOTES=$(cat <<EOF
 ## 这是什么

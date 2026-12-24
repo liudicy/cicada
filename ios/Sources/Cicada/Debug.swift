@@ -1,10 +1,7 @@
 import SwiftUI
 import UIKit
+import os
 
-/// The iOS side of the Mac's `AppModel.debugCommand`. `ios/scripts/ctl.sh <cmd>` writes the command
-/// into the container's Caches/debug-command and posts a Darwin notification, which wakes us here;
-/// `simctl openurl` with cicada-dev://debug?cmd=… works too but asks for confirmation every time.
-/// Same names as on the Mac where the command means the same thing.
 enum DebugChannel {
     static let name = "com.indaloop.cicada.debug" as CFString
     static var file: URL {
@@ -21,7 +18,6 @@ enum DebugChannel {
         }, name, nil, .deliverImmediately)
     }
 
-    /// One command per line, run in order.
     @MainActor static func drain(_ model: AppModel) {
         guard let text = try? String(contentsOf: file, encoding: .utf8) else { return }
         try? FileManager.default.removeItem(at: file)
@@ -30,7 +26,6 @@ enum DebugChannel {
 }
 
 extension AppModel {
-    /// The meeting a fix command means: the live one, else the open one, else the newest.
     private var fixSession: String { store.liveID ?? selection ?? store.sessions.first?.id ?? "" }
 
     func debugCommand(_ cmd: String) {
@@ -41,7 +36,6 @@ extension AppModel {
             tab = .records
             selection = nil
         case "settings":
-            // iPhone: the tab; iPad: the sheet (the app can't tell which from here, so both).
             tab = .settings
             showSettings = true
         case "closeSettings":
@@ -50,7 +44,6 @@ extension AppModel {
         case "listen", "start":
             startListening()
         case "window":
-            // window:half|landscape|landscapeHalf|full: the iPad window drawn at that size (DevWindow).
             let s = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.screen.bounds.size }.first ?? .zero
             let (short, long) = (min(s.width, s.height), max(s.width, s.height))
             switch arg {
@@ -62,8 +55,11 @@ extension AppModel {
             debugLog("window: \(arg) \(devWindow.map { "\($0)" } ?? "screen")")
         case "stop":
             stopListening()
+        case "pause":
+            room.setPaused(arg != "off")
+        case "liveHidden":
+            liveHidden = arg != "off"
         case "welcome":
-            // welcome:<0|1|2> opens 第一次打开 at that step; welcome:done closes it as 开始用知了 does
             if arg == "done" { finishWelcome() } else { welcomeStep = Int(arg) ?? 0; showWelcome = true }
         case "samplePlay":
             welcomeStep = 1
@@ -71,39 +67,40 @@ extension AppModel {
             playSample()
         case "sampleStop":
             stopSample()
+        case "castPick":
+            CastPicker.show()
+        case "castSwitch":
+            room.switchToCast()
         case "import":
-            // import:<path>[|<path>…], as if picked in Files: a file on the Mac the simulator runs on,
-            // or, relative, one copied into the app's container on a device (devicectl device copy to)
             importFiles(arg.split(separator: "|").map {
                 $0.hasPrefix("/") ? URL(fileURLWithPath: String($0)) : URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent(String($0))
             })
         case "importStop":
             if let id = importer.current?.id { importer.cancel(id) }
+        case "importRetry":
+            let parts = arg.split(separator: "=", maxSplits: 1).map(String.init)
+            retranscribe(parts[0], lang: parts.count > 1 ? sourceLanguages.first { $0.locale == parts[1] } : nil)
+        case "importExpire":
+            importer.cancelAll()
         case "hear":
-            // hear:room|speaker, 声音来源
-            UserDefaults.standard.set(arg == "speaker" ? "speaker" : "room", forKey: Pref.hear)
+            UserDefaults.standard.set(["speaker", "cast"].contains(arg) ? arg : "room", forKey: Pref.hear)
         case "interrupt":
-            // interrupt:began|ended, what the system sends for a call or Siri
             room.debugInterrupt(arg != "ended")
         case "quickStart":
             tab = .settings
             showSettings = true
             showQuickStart = arg != "off"
         case "intent":
-            // intent:start|stop|pause, as the Action button, Siri or the Live Activity's buttons
             IntentHub.send(arg == "stop" ? .stop : arg == "pause" ? .togglePause : .start)
         case "pip":
             pip.start()
         case "livePage":
             livePage = arg == "notes" ? .notes : .subtitles
         case "source":
-            // source:<locale>, 对方说 (en-US, ja-JP…)
             UserDefaults.standard.set(arg, forKey: Pref.source)
         case "target":
-            // target:<code|system>, 翻译成
             UserDefaults.standard.set(arg, forKey: Pref.target)
         case "focusSpeaker":
-            // focusSpeaker:<speaker number>, as tapping a chip; empty clears it
             focusSpeaker = Int(arg)
         case "play":
             NotificationCenter.default.post(name: .debugPlay, object: Double(arg) ?? 0)
@@ -113,17 +110,14 @@ extension AppModel {
             query = arg
             logSearch()
         case "searchOpen":
-            // searchOpen:<id>, as tapping a meeting in 搜索's results (no id: the first found)
             tab = .search
             let found = SearchView.matches(store.sessions, query)
             searchPath = [arg.isEmpty ? found.first?.id : arg].compactMap { $0 }
             logSearch()
         case "searchStep":
-            // searchStep:<1|-1>, 下一个 / 上一个 in the open meeting
             if let s = store.session(searchPath.last ?? selection ?? store.sessions.first?.id) { stepSearch(Int(arg) ?? 1, in: s) }
             logSearch()
         case "mainShow":
-            // mainShow:<id>[,transcript|notes]; an empty id is the newest meeting
             let parts = arg.split(separator: ",", omittingEmptySubsequences: false).map(String.init)
             tab = .records
             selection = parts.first.flatMap { id in store.sessions.contains(where: { $0.id == id }) ? id : nil }
@@ -139,10 +133,8 @@ extension AppModel {
             wireNotes()
             fixes = makeFixes()
         case "generateNotes":
-            // generateNotes:<id>, as the record page's 生成纪要 (needs a key).
             generateNotes(arg.isEmpty ? (selection ?? store.sessions.first?.id ?? "") : arg)
         case "rename":
-            // rename:<id>,<title> (an empty title goes back to the automatic one)
             let parts = arg.split(separator: ",", maxSplits: 1, omittingEmptySubsequences: false).map(String.init)
             rename(parts[0], to: parts.count > 1 ? parts[1] : "")
         case "delete":
@@ -154,28 +146,34 @@ extension AppModel {
         case "notesLang":
             UserDefaults.standard.set(arg, forKey: Pref.notesLanguage)
         case "nameSpeaker":
-            // nameSpeaker:<id>,<voice>,<name>
             let p = arg.split(separator: ",", maxSplits: 2, omittingEmptySubsequences: false).map(String.init)
             if p.count == 3, let v = Int(p[1]) { renameSpeaker(session: p[0], voice: v, p[2]) }
         case "mergeSpeaker":
-            // mergeSpeaker:<id>,<from voice>,<into voice>
             let p = arg.split(separator: ",").map(String.init)
             if p.count == 3, let a = Int(p[1]), let b = Int(p[2]) { mergeSpeaker(session: p[0], a, into: b) }
         case "speakerPrompt":
-            // speakerPrompt:<speaker number>: the 是谁 prompt a chip's 改名字 opens
             namingSpeaker = Int(arg)
         case "undoSpeaker":
             undoSpeakerEdit()
-        // 改正听错的词, by the Mac's names: switches, the word list, and the fixes of a meeting
-        // (the live one, or `<id>`, else the open one or the newest).
         case "fixes": UserDefaults.standard.set(arg != "off", forKey: Pref.fixMisheard)
         case "askNames": UserDefaults.standard.set(arg != "off", forKey: Pref.askNames)
         case "silentListen":
-            // A meeting without the microphone or the recognizer, fed lines by `heard:`.
             RoomListen.silent = arg != "off"
         case "heard": room.debugHeard(arg)
+        case "modelFail":
+            RoomListen.simulatedModelFailure = arg.isEmpty ? nil : arg
+        case "recordTrack":
+            RoomListen.recordTrackOff = arg == "off"
+        case "diag":
+            debugLog("diag report:\n" + diagnosticsReport)
+        case "switchToLing":
+            switchToLing()
+        case "startRetry":
+            room.retry()
+        case "aiCustomOnly":
+            UserDefaults.standard.set(arg == "on", forKey: AIPrefs.customOnly)
+            aiChanged()
         case "aiService":
-            // aiService:<ling|openrouter|zenmux|openai|custom>[,<text model>]; aiService opens the page
             let p = arg.split(separator: ",", maxSplits: 1).map(String.init)
             if let k = p.first, !k.isEmpty {
                 UserDefaults.standard.set(k, forKey: AIPrefs.provider)
@@ -186,7 +184,6 @@ extension AppModel {
             showSettings = true
             showAIService = true
         case "exportTo":
-            // exportTo:<folder in the app container>|off, as picking it in Files; exportAll; exportState
             if arg == "off" { folderExport.turnOff() } else {
                 let url = URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent(arg, isDirectory: true)
                 try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
@@ -201,7 +198,6 @@ extension AppModel {
             debugLog("folder export: on=\(x.on) folder=\(x.folder?.lastPathComponent ?? "-") files=\(x.index.files.count) pending=\(x.index.pending.count) last=\(x.index.lastFile ?? "-") problem=\(x.problem.map { "\($0)" } ?? "-")")
         case "aiBase": UserDefaults.standard.set(arg, forKey: AIPrefs.customBase); aiChanged()
         case "voices":
-            // voices[:off] opens 设置 › 念给对方的声音; voice:<lang>=<id> picks one; voiceSay:<lang> reads a sample
             tab = .settings
             showSettings = true
             showVoices = arg != "off"
@@ -210,7 +206,6 @@ extension AppModel {
             if p.count == 2 { SpeakVoices.set(p[1], for: p[0]); objectWillChange.send() }
             debugLog("voices: \(SpeakVoices.all) own=\(VoiceReference.exists)")
         case "share":
-            // share:notes|full shares the open meeting (else the newest) as 分享链接 does; unshare revokes it
             guard let s = store.session(selection ?? store.sessions.first?.id) else { break }
             Task {
                 switch await ShareClient.shared.share(s, .init(scope: arg == "full" ? .full : .notes)) {
@@ -223,7 +218,6 @@ extension AppModel {
             guard let id = selection ?? store.sessions.first?.id, let r = ShareStore.read(id) else { break }
             Task { debugLog("share: revoked \(await ShareClient.shared.revoke(r, sessionID: id))") }
         case "endTimes":
-            // endTimes:<silence>,<countdown> in seconds (结束会议 by itself, to test it); endTimes:off
             let p = arg.split(separator: ",").compactMap { Double($0) }
             endTimesOverride = p.count == 2 ? (p[0], p[1]) : nil
             debugLog("meeting end: times \(String(describing: endTimesOverride))")
@@ -231,19 +225,16 @@ extension AppModel {
             debugLog("meeting end: pending=\(ending.map { "\($0.reason)" } ?? "-") watching=\(endWatch != nil)")
         case "keepRecording": keepRecording()
         case "translateFail":
-            // translateFail:<n>: the next n sentences fail on every provider, as on the Mac.
             translator.failNext = Int(arg) ?? 1
         case "googleDown":
-            // googleDown:<on|off>: Google fails as if there were no proxy, as on the Mac.
             translator.simulateGoogleDown = arg != "off"
         case "aiHide":
-            // aiHide:<on|off>: the key file stays; the app behaves as if there were none, as on the Mac.
             ling.hideKey = arg != "off"
             objectWillChange.send()
         case "heardT":
             let p = arg.split(separator: "|", maxSplits: 1).map(String.init)
             if p.count == 2 { room.debugHeard(p[0], translation: p[1]) }
-        case "vocabAdd":   // vocabAdd:Morpho=莫拉、莫法 (several lines with "|")
+        case "vocabAdd":
             let r = vocabulary.importText(arg.replacingOccurrences(of: "|", with: "\n"))
             debugLog("vocab: added=\(r.added) updated=\(r.updated) skipped=\(r.skipped)")
         case "vocabRemove": vocabulary.remove(arg)
@@ -259,8 +250,6 @@ extension AppModel {
             for l in lines where l.fixes != nil {
                 contentLog("FIXED \(l.id) \(l.fixes!.map { "\($0.from)→\($0.to)\($0.ask == true ? "?" : $0.off == true ? "✗" : "")" }) | \(l.shown)")
             }
-        // What the AI service would propose for a live line, without asking it (no key needed):
-        // proposeFix:<line id>=<from>><to>@<confidence>[|…]
         case "proposeFix":
             let p = arg.split(separator: "=", maxSplits: 1).map(String.init)
             guard p.count == 2, let id = store.liveID, let l = store.session(id)?.lines.first(where: { $0.id == p[0] }) else { break }
@@ -271,14 +260,13 @@ extension AppModel {
                 return Correction.Edit(from: ft[0], to: tc[0], confidence: tc.count > 1 ? Double(tc[1]) ?? 0.9 : 0.9)
             }
             fixes.received(l.src, edits)
-        case "fixAnswer":  // fixAnswer:yes|no[,<id>]
+        case "fixAnswer":
             let parts = arg.split(separator: ",", maxSplits: 1).map(String.init)
             let id = parts.count > 1 ? parts[1] : fixSession
             if let first = fixes.asking(in: id) ?? fixes.pending(in: id).first.map({ ($0.line, $0.fix, 1, 1) }) {
                 fixes.answer(first.fix, yes: parts.first == "yes", in: id)
             }
-        // The recheck without audio: line `<id>` settles as `<text>` and is translated (and fixed) again.
-        case "resettle":   // resettle:<line id>=<text>
+        case "resettle":
             let p = arg.split(separator: "=", maxSplits: 1).map(String.init)
             guard p.count == 2, let id = store.liveID, let rec = store.session(id)?.lines.first(where: { $0.id == p[0] }) else { break }
             store.setSource(in: id, lineID: rec.id, p[1])
@@ -291,7 +279,7 @@ extension AppModel {
             let id = arg.isEmpty ? store.liveID ?? "" : arg
             if let a = fixes.asking(in: id) { fixes.later(a.fix, in: id) }
         case "fixUndo": fixes.undo()
-        case "fixEdit":   // fixEdit:<line id>=<new text>[|one|keep0][,<session id>]
+        case "fixEdit":
             let (head, sid) = { () -> (String, String) in
                 if let c = arg.lastIndex(of: ","), !arg[arg.index(after: c)...].contains("=") { return (String(arg[..<c]), String(arg[arg.index(after: c)...])) }
                 return (arg, fixSession)
@@ -301,17 +289,15 @@ extension AppModel {
             let opts = p[1].split(separator: "|").map(String.init)
             let n = fixes.edit(lineID: p[0], in: sid, to: opts[0], everywhere: !opts.contains("one"), remember: !opts.contains("keep0"))
             debugLog("fix edit changed \(n) lines")
-        case "fixRevert":  // fixRevert:<line id>[,<session id>]: the line's first applied fix
+        case "fixRevert":
             let parts = arg.split(separator: ",", maxSplits: 1).map(String.init)
             let id = parts.count > 1 ? parts[1] : fixSession
             if let l = store.session(id)?.lines.first(where: { $0.id == parts.first }), let f = l.fixes?.first(where: \.applied) {
                 fixes.revert(f, lineID: l.id, in: id)
             }
-        // The fix screens, for screenshots: a record line tapped open, 改这句… on a line (of the open
-        // record), 设置 › 词表, 粘贴导入 with text ("|" for new lines), a word opened, a word swiped away.
         case "openLine": openLine = arg.isEmpty ? nil : arg
         case "scrollTo": NotificationCenter.default.post(name: .debugScroll, object: arg)
-        case "fixEditor":   // fixEditor:<line id>[=<start text>]
+        case "fixEditor":
             let p = arg.split(separator: "=", maxSplits: 1).map(String.init)
             let sid = selection ?? fixSession
             if let l = store.session(sid)?.lines.first(where: { $0.id == p.first }) {
@@ -324,25 +310,21 @@ extension AppModel {
             showWordList = arg != "off"
         case "wordImport": wordImport = arg == "off" ? nil : arg.replacingOccurrences(of: "|", with: "\n")
         case "wordEdit": editingWord = arg.isEmpty ? nil : arg
-        case "wordHeard":   // wordHeard:<word>=<heard form>, as typed on an opened word
+        case "wordHeard":
             let p = arg.split(separator: "=", maxSplits: 1).map(String.init)
             if p.count == 2, let t = vocabulary.terms.first(where: { $0.word == p[0] }) { addHeard(p[1], to: t) }
         case "wordDelete":
             if let t = vocabulary.terms.first(where: { $0.word == arg }) { deleteWord(t) }
         case "export":
-            // export:[markdown|word|srt] opens 导出 on the open meeting (else the newest) with that format
             let id = selection ?? store.sessions.first?.id
             if !arg.isEmpty { UserDefaults.standard.set(arg, forKey: "iosExportFormat") }
             selection = id
             exporting = id
         case "exportFile":
-            // exportFile:<format>[,<id>]: writes the file and logs its path, for checking it on the Mac
             let p = arg.split(separator: ",").map(String.init)
             if let f = ExportFormat(rawValue: p.first ?? ""), let s = store.session(p.count > 1 ? p[1] : selection ?? store.sessions.first?.id) {
                 debugLog("export file: \((try? f.file(s).path) ?? "failed")")
             }
-        // 面对面: face opens it, faceClose ends it; faceSay:<me|them>=<text> is a press heard as that
-        // text without the microphone; facePress / faceRelease:<me|them> hold and let go for real.
         case "face": openFace()
         case "faceClose": closeFace()
         case "faceSay":
@@ -352,14 +334,12 @@ extension AppModel {
             face.press(side)
             face.release(side)
         case "faceTurn":
-            // faceTurn:<me|them>=<said>|<translation>
             let p = arg.split(separator: "=", maxSplits: 1).map(String.init)
             let q = p.count == 2 ? p[1].split(separator: "|", maxSplits: 1).map(String.init) : []
             if q.count == 2, let side = FaceToFace.Side(rawValue: p[0]) { face.debugTurn(side, said: q[0], translation: q[1]) }
         case "facePress":if let side = FaceToFace.Side(rawValue: arg) { face.press(side) }
         case "faceRelease": if let side = FaceToFace.Side(rawValue: arg) { face.release(side) }
         case "faceLangs":
-            // faceLangs:<my locale>,<their locale>
             let p = arg.split(separator: ",").map(String.init)
             if p.count == 2, let m = FaceToFace.lang(p[0]), let t = FaceToFace.lang(p[1]) { face.setLanguages(mine: m, theirs: t) }
         case "faceHandsFree": face.setHandsFree(arg != "off")
@@ -367,13 +347,11 @@ extension AppModel {
         case "copyNotes":
             if let s = store.session(selection ?? store.sessions.first?.id) { copyNotes(s) }
         case "noteEdit":
-            // noteEdit:<summary|n>[=<text>]: opens that piece of the open meeting's notes; with text, saves it
             let p = arg.split(separator: "=", maxSplits: 1).map(String.init)
             let target: NoteEdit.Target = p.first == "summary" ? .summary : .item(Int(p.first ?? "") ?? 0)
             guard let id = selection ?? store.sessions.first?.id else { break }
             if p.count == 2 { saveNote(id, target, text: p[1]) } else { noteEdit = NoteEdit(session: id, target: target) }
         case "remember":
-            // remember:<voice>=<name> remembers that voice of the open meeting (no confirmation: debug)
             let p = arg.split(separator: "=", maxSplits: 1).map(String.init)
             if p.count == 2, let v = Int(p[0]), let id = selection ?? store.sessions.first?.id { rememberSpeaker(session: id, voice: v, name: p[1]) }
         case "voiceState":
@@ -390,14 +368,15 @@ extension AppModel {
         case "importState":
             debugLog("import busy=\(importer.busy) phase=\(importer.phase) progress=\(String(format: "%.2f", importer.progress)) queue=\(importer.queue.count) current=\(importer.current?.id ?? "-")")
         case "state":
-            debugLog("room running=\(room.isRunning) lines=\(room.lines.count) draft=\(room.draft.count) level=\(room.level) status=\(room.status) speaker=\(room.speakerMode) paused=\(room.paused) pip=\(pip.isActive) session=\(room.sessionID ?? "-")")
+            debugLog("memory \(DeviceLoad.line)")
+            debugLog("room problem=\(room.problem.map { "\($0)" } ?? "-") downloading=\(room.downloading?.name ?? "-")")
+            debugLog("room running=\(room.isRunning) lines=\(room.lines.count) draft=\(room.draft.count) level=\(room.level) status=\(room.status) speaker=\(room.speakerMode) cast=\(room.cast) castState=\(room.castState.map { "\($0)" } ?? "-") micBusy=\(room.micBusy) castSilent=\(room.castSilent) paused=\(room.paused) pip=\(pip.isActive) session=\(room.sessionID ?? "-")")
             debugLog("state tab=\(tab.rawValue) selection=\(selection ?? "-") page=\(recordPage) sessions=\(store.sessions.count) query=\(query) notesLang=\(notesLanguageCode(selection ?? store.sessions.first?.id ?? "")) undo=\(speakerUndo?.text ?? "-")")
         default:
             debugLog("debug command unknown: \(cmd)")
         }
     }
 
-    /// After the open meeting has settled: how many meetings the search finds, and where it is in the open one.
     private func logSearch() {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [self] in
             let found = SearchView.matches(store.sessions, query)
@@ -411,9 +390,6 @@ extension AppModel {
     }
 }
 
-/// Dev only: the iPad windows the simulator can't be put into from a script. There is no
-/// Simulator.app to rotate it, iPadOS refuses a programmatic rotation in windowed mode, and no API
-/// sizes a window. So the app is laid out at that window's size and size class, scaled to fit.
 struct DevWindow: ViewModifier {
     @ObservedObject var model: AppModel
 
@@ -422,7 +398,6 @@ struct DevWindow: ViewModifier {
             GeometryReader { geo in
                 let scale = min(1, geo.size.width / size.width, geo.size.height / size.height)
                 content
-                    // iPadOS gives a window regular width from about 678 points.
                     .environment(\.horizontalSizeClass, size.width >= 678 ? .regular : .compact)
                     .frame(width: size.width, height: size.height)
                     .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
@@ -439,4 +414,19 @@ struct DevWindow: ViewModifier {
 
 private extension Array where Element == String {
     var splitPair: (String, String) { (first ?? "", count > 1 ? self[1] : "") }
+}
+
+enum DeviceLoad {
+    static var footprintMB: Int {
+        var info = task_vm_info_data_t()
+        var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<integer_t>.size)
+        let r = withUnsafeMutablePointer(to: &info) {
+            $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) { task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count) }
+        }
+        return r == KERN_SUCCESS ? Int(info.phys_footprint / 1_048_576) : -1
+    }
+    static var line: String {
+        let thermal = ["nominal", "fair", "serious", "critical"][ProcessInfo.processInfo.thermalState.rawValue]
+        return "footprint=\(footprintMB)MB available=\(os_proc_available_memory() / 1_048_576)MB thermal=\(thermal)"
+    }
 }

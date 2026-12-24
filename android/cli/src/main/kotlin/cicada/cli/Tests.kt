@@ -1,6 +1,3 @@
-// Unit tests for the engines: `scripts/test.sh` (cicada-cli test). The Windows suite's cases, plus
-// byte-for-byte checks of the Mac's JSON format. A failed check throws and the runner reports it.
-// No network: LingClient runs against a fake transport.
 package cicada.cli
 
 import cicada.*
@@ -73,6 +70,11 @@ object Tests {
             "livePromptSendsOnlyTheLatestTopics" to ::livePromptSendsOnlyTheLatestTopics,
             "longMeetingsAreNotedInPartsByTime" to ::longMeetingsAreNotedInPartsByTime,
             "topicStartsWhenItsLinesWereSaid" to ::topicStartsWhenItsLinesWereSaid,
+            "monotonicTopicFloorAndBoundedJoined" to ::monotonicTopicFloorAndBoundedJoined,
+            "carryTimesPreservesSupportAndFishboneBranches" to ::carryTimesPreservesSupportAndFishboneBranches,
+            "fishboneCapAndDegenerateFiltering" to ::fishboneCapAndDegenerateFiltering,
+            "exportNamesSpeakersShortensTitlesAndFallsBackEmptyFishbone" to ::exportNamesSpeakersShortensTitlesAndFallsBackEmptyFishbone,
+            "speakerNamerSamplesHeadAndTailAndRejectsSelfGreeting" to ::speakerNamerSamplesHeadAndTailAndRejectsSelfGreeting,
             "loadsTheMacsTranslations" to ::loadsTheMacsTranslations,
             "pluralsFromTheMacsStringsdict" to ::pluralsFromTheMacsStringsdict,
             "keyFileIsPrivate" to ::keyFileIsPrivate,
@@ -200,7 +202,6 @@ object Tests {
         equal(MAC, Json.write(s.toJson()), "written back byte for byte")
     }
 
-    /// A Mac record of an imported file heard partly in the room: Android writes it back whole.
     fun keepsTheMacsImportAndRoomFields() {
         val mac = MAC.replace("  \"id\" : \"20261102-101639\",\n", "  \"id\" : \"20261102-101639\",\n  \"importing\" : true,\n")
             .replace("  \"startedAt\"", "  \"room\" : true,\n  \"sourceFile\" : \"周会.m4a\",\n  \"sourcePath\" : \"\\/Users\\/me\\/周会.m4a\",\n  \"startedAt\"")
@@ -214,11 +215,8 @@ object Tests {
         equal("周会", SessionStore.displayTitle(untitled), "an imported file is known by its name until the notes name it")
     }
 
-    /// The Mac's voiceprint library (1.10) adds voiceProfiles / voiceSuggestions; Android has no
-    /// such library but must not drop them when it saves the record again.
     fun keepsFieldsItDoesNotKnow() {
         val ref = "{\n    \"1\" : {\n      \"id\" : \"6F9619FF-8B86-D011-B42D-00C04FC964FF\",\n      \"name\" : \"Emma\",\n      \"similarity\" : 0.75\n    }\n  }"
-        // Sorted keys: both come after voiceNames, the last key of MAC.
         val mac = MAC.removeSuffix("\n}") + ",\n  \"voiceProfiles\" : $ref,\n  \"voiceSuggestions\" : $ref\n}"
         check(mac.contains("\"voiceProfiles\"") && mac.contains("\"voiceSuggestions\""), "test record has the fields")
         val s = Session.read(mac)!!
@@ -258,7 +256,6 @@ object Tests {
         check(store.get(empty.id) == null, "an empty live meeting is still dropped when it ends")
     }
 
-    /// The Mac's LanguagesTests for followSystemTarget / myLanguage.
     fun followSystemLikeTheMac() {
         equal("zh-CN", Languages.myLanguage(listOf("en-US", "zh-Hans-CN")), "Chinese when the list has it")
         equal("ja", Languages.myLanguage(listOf("ja-JP", "en-US")), "else the first")
@@ -311,8 +308,6 @@ object Tests {
         check(md.contains("**[00:00] 对方**  \nhi\n"), "markdown export")
     }
 
-    /// Markdown, SRT and Word as the Mac writes them; speaker numbers only once two voices
-    /// have said enough, and a name the user gives shows in them.
     fun exportsLikeTheMac() {
         val them = (1..5).flatMap { i ->
             listOf(TranscriptLine(id = "a$i", t = i * 10.0, speaker = "them", src = "we should ship it now", dst = "我们现在就该发布", voice = 1),
@@ -386,7 +381,6 @@ object Tests {
         equal("ja", Translator.parseHeard("lang: ja-JP\noriginal: はい\ntranslation: 是", "zh-CN", null)!!.lang, "labels in any case")
     }
 
-    // Same cases as the Windows and Linux ports' noise tests.
     fun dropsNoise() {
         for (o in listOf("嗯。", "Mm.", "uh, um", "呃呃呃呃呃", "嗯，嗯，嗯，嗯，嗯，嗯，嗯，嗯，嗯，嗯，嗯，嗯。", "滴答".repeat(50),
                          "hmmmm", "うーん", "음…", "喂？", "No no no no no no",
@@ -441,14 +435,11 @@ object Tests {
 
     // MARK: Segmenter
 
-    /// A 300 Hz tone that swells and fades four times a second like syllables; steady when not, or
-    /// rising and falling by `wobble` twice a second like a fan.
     fun tone(seconds: Double, amp: Double = 0.3, syllables: Boolean = true, wobble: Double = 0.0) = ShortArray((seconds * 16000).toInt()) {
         val env = if (syllables) 0.55 + 0.45 * sin(2 * PI * 4 * it / 16000) else 1.0 + wobble * sin(2 * PI * 0.5 * it / 16000)
         (sin(2 * PI * 300 * it / 16000) * env * amp * 32767).toInt().toShort()
     }
     fun silence(seconds: Double) = ShortArray((seconds * 16000).toInt())
-    /// Typing: a key click every 0.2 s, 6 ms of decaying crackle peaking near -12 dBFS (scripts/vad-clips.py).
     private fun keys(seconds: Double) = silence(seconds).also { out ->
         var at = 1600
         while (at < out.size - 96) {
@@ -456,16 +447,13 @@ object Tests {
             at += 3200
         }
     }
-    /// A sine at `freq` that swells and fades four times a second like syllables.
     private fun hz(freq: Double, seconds: Double, amp: Double) = ShortArray((seconds * 16000).toInt()) {
         (sin(2 * PI * freq * it / 16000) * (0.55 + 0.45 * sin(2 * PI * 4 * it / 16000)) * amp * 32767).toInt().toShort()
     }
-    /// One word on its own ("Thanks."): a 300 Hz tone that swells from nothing and fades back.
     private fun word(seconds: Double, amp: Double): ShortArray {
         val n = (seconds * 16000).toInt()
         return ShortArray(n) { (sin(2 * PI * 300 * it / 16000) * Math.pow(sin(PI * it / n), 2.0) * amp * 32767).toInt().toShort() }
     }
-    /// A 7 kHz tone faded in and out over 0.3 s: crosses zero like a hiss, swells like a word.
     private fun hiss(seconds: Double, amp: Double): ShortArray {
         val n = (seconds * 16000).toInt()
         return ShortArray(n) { (sin(2 * PI * 7000 * it / 16000) * minOf(1.0, it / 4800.0, (n - it) / 4800.0) * amp * 32767).toInt().toShort() }
@@ -491,8 +479,6 @@ object Tests {
     }
 
     fun cutsLongSpeech() {
-        // After a first short stretch: 7 s of speech, a 0.3 s dip (shorter than a pause), 4 s
-        // more: one cut, at the dip.
         val list = cut(tone(1.0), silence(1.0), tone(7.0), tone(0.3, 0.004), tone(4.0), silence(1.0))
         equal(3, list.size, "the first, then the long one split in two")
         check(list[1].seconds in 6.9..7.4, "cut inside the dip, got ${list[1].seconds}")
@@ -507,15 +493,12 @@ object Tests {
         equal(0, cut(silence(0.5), keys(3.0), silence(1.0)).size, "typing alone makes no segment")
     }
 
-    /// A room's hiss, about -60 dBFS.
     private fun room(seconds: Double, seed: Long = 7): ShortArray {
         val r = java.util.Random(seed)
         return ShortArray((seconds * 16000).toInt()) { (r.nextGaussian() * 0.001 * 32767).toInt().toShort() }
     }
     private fun mix(a: ShortArray, b: ShortArray) = ShortArray(a.size) { (a[it] + b[it]).coerceIn(-32768, 32767).toShort() }
 
-    /// 面对面 (#30): a phone's mic hears a voice across the table around -50 dBFS, under the fixed
-    /// -40 dBFS line, so the meeting showed 等有人说话… for 8 minutes. The room's gate hears it.
     fun roomGateHearsAcrossTheTable() {
         val gate = VoiceGate()
         equal(0.004, gate.threshold, "before the room is known")
@@ -541,8 +524,6 @@ object Tests {
         equal(1, cut(silence(1.0), word(1.2, 0.022), silence(1.0)).size, "one smooth run of voice on its own, no dips inside")
         equal(1, cut(silence(1.0), tone(0.5, 0.022, syllables = false), tone(0.15, 0.0025, syllables = false), silence(1.0)).size,
             "a quiet word whose fade (an \"s\", a breath) falls under gate / 4 still swells: a meeting's quiet opening line")
-        // Wherever the 30 ms frames fall (a few ms more lead-in), a quiet phrase with brief dips between
-        // its words stays a word, and a hum or a faded hiss in silence stays out.
         fun flat(s: Double, a: Double) = tone(s, a, syllables = false)
         val phrase = concat(flat(0.35, 0.022), flat(0.04, 0.0055), flat(0.4, 0.022), flat(0.04, 0.0055), flat(0.35, 0.022), flat(0.06, 0.0025))
         for (ms in 0 until 30 step 2) {
@@ -565,8 +546,6 @@ object Tests {
 
     // MARK: Notes
 
-    /// A heard form only a fix wrote ("platform" for 平台) isn't one: it would teach the translator
-    /// and the next fix the same mistake.
     fun termsKeepOnlyFormsTheRecognizerWrote() {
         val l = TranscriptLine("a", 0.0, "them", "我们 twoty 平台", null, "zh-CN", "en", fixes = mutableListOf(LineFix("平台", "platform")))
         val terms = listOf(NoteTerm("X平台", "n", mutableListOf("Xplatform", "platform", "Twoty")))
@@ -595,6 +574,10 @@ object Tests {
         equal(null, n.todos[0].owner, "empty owner is none")
         equal("Strip", n.terms[0].heard.joinToString(","), "the correct spelling isn't a mishearing")
         equal(null, NotesEngine.parse("not json", emptyList(), 0.0), "garbage")
+        equal(listOf(45.0, 90.0, 180.0, 360.0, 360.0), (1..5).map { NotesEngine.retryAfter(it) }, "failed live updates wait longer each time")
+        equal(60, NotesEngine.liveEnd(0, 720), "a live update sends at most one batch of new lines")
+        equal(720, NotesEngine.liveEnd(700, 720), "the last batch ends at the newest line")
+        equal(720, NotesEngine.liveEnd(900, 720), "covered past the end stays at the end")
         equal(null, NotesEngine.parse("{}", emptyList(), 0.0), "empty notes")
     }
 
@@ -630,10 +613,8 @@ object Tests {
 
     fun keepsFrozenTopicsAndTakesTheRepliesTail() {
         val old = (0 until 5).map { topic(it * 100.0, "t$it") }
-        // The model echoed everything, renamed the current topic and added one.
         val reply = listOf(topic(0.0, "t0"), topic(100.0, "t1 改"), topic(300.0, "t3"), topic(400.0, "t4 改"), topic(500.0, "t5"))
         equal("t0,t1,t2,t3,t4 改,t5", NotesEngine.merge(old, 3, reply).joinToString(",") { it.title }, "frozen kept, the reply's tail after them")
-        // The first update over many lines: nothing to echo, so every topic is the model's own.
         val five = (0 until 5).map { topic(it * 100.0, "t$it") }
         equal("t0,t1,t2,t3,t4", NotesEngine.merge(emptyList(), 0, five).joinToString(",") { it.title }, "nothing frozen")
         equal("t0,t1,t2,t3,t4", NotesEngine.merge(listOf(topic(0.0, "t0")), 0, five).joinToString(",") { it.title }, "nothing frozen keeps every topic")
@@ -643,7 +624,6 @@ object Tests {
         val terms = { names: String -> names.split(",").map { NoteTerm(it) } }
         equal("A,B,C,D", NoteTerm.keepingOrder(terms("A,B,C"), terms("C,D,A,B")).joinToString(",") { it.name }, "terms keep their place, new ones after")
         equal("B,E,D", NoteTerm.keepingOrder(terms("A,B,C"), terms("E,B,D")).joinToString(",") { it.name }, "dropped terms leave, new ones keep the reply's order")
-        // A runaway summary is cut to its first sentence.
         val runaway = topic(0.0, "t0").apply { summary = "对方展示AI眼镜后觉得是完全新的体验，提议可以出发回去。" + "最新对方又补充了一些内容，".repeat(20) }
         equal("对方展示AI眼镜后觉得是完全新的体验，提议可以出发回去。", NotesEngine.merge(emptyList(), 0, listOf(runaway))[0].summary, "a runaway summary")
         equal(NotesEngine.TOPIC_SUMMARY_LIMIT + 1, NotesEngine.shortened("长".repeat(200)).length, "or cut to the limit")
@@ -651,8 +631,6 @@ object Tests {
     }
 
     fun fullLiveNotesJoinTheShortestSettledPair() {
-        // Twelve topics, t3 and t4 the shortest neighbours (t3 to t5 is 100 s): a new topic
-        // still starts, and those two become one.
         val starts = listOf(0, 100, 200, 300, 330, 400, 600, 700, 800, 900, 1000, 1100)
         val old = starts.mapIndexed { i, s -> topic(s.toDouble(), "t$i", listOf("a$i", "b$i", "c$i")) }
         val reply = listOf(topic(1000.0, "t10"), topic(1100.0, "t11"), topic(1200.0, "t12"))
@@ -683,7 +661,6 @@ object Tests {
     }
 
     fun longMeetingsAreNotedInPartsByTime() {
-        // A line every 10 s: 90 min stays whole, 4 h becomes four parts of an hour.
         equal(listOf(0 until 540), NotesEngine.parts(notesLines(540)), "90 minutes in one")
         val four = NotesEngine.parts(notesLines(1440))
         equal(4, four.size, "4 hours in four")
@@ -697,7 +674,6 @@ object Tests {
         check(p.contains("[L241 40:00 对方] line 240"), "original line numbers")
         check(!p.contains("[L238 "), "no earlier lines")
         check(p.contains("This part ran 39:50"), "the part's length")
-        // Each of three parts gets two of the eight topics.
         check(p.contains("use at most 2 topics"), "the part's share of topics")
         val merge = NotesEngine.mergePrompt(listOf("{\"summary\":\"a\"}", "{\"summary\":\"b\"}"), all, "English")
         check(merge.contains("Part 2 of 2:\n{\"summary\":\"b\"}"), "the parts' notes")
@@ -711,8 +687,6 @@ object Tests {
         check(ten.all { t -> kept.any { t.title in it.title.split(" / ") } }, "every topic joined, none dropped")
         equal("0.0", NotesEngine.thinned(ten, 1, 3000.0).joinToString(",") { it.start.toString() }, "one")
         equal(3, NotesEngine.thinned(ten.take(3), 4, 3000.0).size, "fewer stay")
-        // A 2.5-hour meeting's last part, asked for 2 topics, came back with 3: the budget topic's
-        // end as its own. Kept first and last, the budget topic at 125 min was lost.
         val part = listOf(topic(6000.0, "营销发布安排", listOf("a")), topic(7500.0, "预算评审", listOf("b")), topic(8982.0, "预算评审（续）", listOf("c")))
         val two = NotesEngine.thinned(part, 2, 8990.0)
         equal("营销发布安排,预算评审", two.joinToString(",") { it.title }, "the topic kept over its continuation")
@@ -733,6 +707,145 @@ object Tests {
         """
         val n = NotesEngine.parse(raw, times, 0.0)!!
         equal(listOf(51 * 60.0, 300.0), n.topics.map { it.start }, "the earliest line, else the model's start")
+    }
+
+    fun monotonicTopicFloorAndBoundedJoined() {
+        val old = listOf(topic(0.0, "t0"), topic(100.0, "t1"), topic(200.0, "t2"))
+        val reply = listOf(
+            NoteTopic(start = 50.0, title = "t3", summary = "s", points = mutableListOf("p1", "p2"), pointTimes = mutableListOf(20.0, 260.0)),
+            NoteTopic(start = 80.0, title = "t4", summary = "s", points = mutableListOf("p3"), pointTimes = mutableListOf(90.0)),
+        )
+        val merged = NotesEngine.merge(old, 2, reply)
+        equal(listOf(0.0, 100.0, 100.0, 100.0), merged.map { it.start }, "tail topic starts never go earlier than previous floor")
+        equal(listOf(null, 260.0), merged[2].pointTimes, "pointTimes earlier than floor are dropped")
+        equal(null, merged[3].pointTimes, "all invalid pointTimes become null")
+
+        var acc = topic(0.0, "议题零", listOf("p0")).apply { summary = "这是第一段很长的会议总结句子，用来测试多次合并之后不会无限滚雪球增长。" }
+        for (i in 1..20) {
+            val next = topic(i * 60.0, "关于第${i}个非常长的讨论话题名称", listOf("p$i")).apply {
+                summary = "这是第${i}段很长的会议总结句子，用来测试多次合并之后不会无限滚雪球增长。"
+            }
+            acc = NotesEngine.joined(acc, next)
+        }
+        check(acc.title.length <= NotesEngine.TOPIC_TITLE_LIMIT + 1, "joined title stays bounded: ${acc.title.length}")
+        check(acc.title.endsWith("…"), "truncated title ends with ellipsis")
+        check(acc.summary.length <= NotesEngine.TOPIC_SUMMARY_LIMIT + 1, "joined summary stays bounded: ${acc.summary.length}")
+
+        val outOfOrder = listOf(topic(500.0, "a"), topic(100.0, "b"), topic(600.0, "c"))
+        val thinned = NotesEngine.thinned(outOfOrder, 2, 700.0)
+        equal(2, thinned.size, "thinned handles out-of-order starts without negative span")
+    }
+
+    fun carryTimesPreservesSupportAndFishboneBranches() {
+        val old = MeetingNotes(
+            topics = mutableListOf(
+                NoteTopic(start = 200.0, title = "t1", points = mutableListOf("p1"), pointTimes = mutableListOf(210.0),
+                          fishbone = Fishbone("为何延期", mutableListOf(FishboneBranch("测试", "覆盖不足", t = 220.0, support = 2)))),
+            ),
+            conclusions = mutableListOf(NoteItem("周五上线", t = 120.0, support = 3)),
+            todos = mutableListOf(NoteItem("发说明", t = 180.0, support = 2)),
+        )
+        val next = MeetingNotes(
+            topics = mutableListOf(
+                NoteTopic(start = 200.0, title = "t1", points = mutableListOf("p1"), pointTimes = mutableListOf(250.0),
+                          fishbone = Fishbone("为何延期", mutableListOf(FishboneBranch("测试", "覆盖不足", t = 260.0, support = 0)))),
+                NoteTopic(start = 50.0, title = "t2", points = mutableListOf("p2"), pointTimes = mutableListOf(40.0)),
+            ),
+            conclusions = mutableListOf(NoteItem("周五上线", t = 300.0, support = 0)),
+            todos = mutableListOf(NoteItem("发说明", t = null, support = 0)),
+        )
+        NotesEngine.carryTimes(old, next)
+        equal(120.0, next.conclusions[0].t, "conclusion keeps earliest time")
+        equal(3, next.conclusions[0].support, "conclusion keeps prior support")
+        equal(180.0, next.todos[0].t, "todo keeps earliest time")
+        equal(2, next.todos[0].support, "todo keeps prior support")
+        val br = next.topics[0].fishbone!!.branches[0]
+        equal(220.0, br.t, "fishbone branch keeps earliest time")
+        equal(2, br.support, "fishbone branch keeps prior support")
+        equal(200.0, next.topics[1].start, "carryTimes enforces monotonic topic floor")
+        equal(null, next.topics[1].pointTimes, "carryTimes drops pointTimes before floor")
+    }
+
+    fun fishboneCapAndDegenerateFiltering() {
+        val six = (1..6).joinToString(",") { "{\"label\":\"原因$it\",\"detail\":\"说明$it\",\"evidence\":[\"L1\"]}" }
+        val raw = """
+        {"summary": "总结", "topics": [
+          {"start": 0, "title": "正常鱼骨", "summary": "s", "points": ["a"],
+           "fishbone": {"question": "为何慢", "branches": [$six]}},
+          {"start": 10, "title": "退化鱼骨", "summary": "s", "points": ["b"],
+           "fishbone": {"question": "", "branches": [{"label": "x", "detail": "d"}, {"label": "y", "detail": "d"}]}},
+          {"start": 20, "title": "有依据无问题", "summary": "s", "points": ["c"],
+           "fishbone": {"question": "", "branches": [{"label": "x", "detail": "d", "evidence": ["L1"]}, {"label": "y", "detail": "d"}]}}
+        ]}
+        """
+        val n = NotesEngine.parse(raw, listOf(1.0, 2.0), 0.0)!!
+        equal(5, n.topics[0].fishbone!!.branches.size, "fishbone branches capped at 5")
+        equal(null, n.topics[1].fishbone, "empty question with zero support dropped")
+        check(n.topics[2].fishbone != null, "empty question with supported branch kept")
+    }
+
+    fun exportNamesSpeakersShortensTitlesAndFallsBackEmptyFishbone() {
+        val them = (1..5).flatMap { i ->
+            listOf(TranscriptLine(id = "a$i", t = i * 10.0, speaker = "them", src = "we should ship it now", dst = "我们现在就该发布", voice = 1),
+                   TranscriptLine(id = "b$i", t = i * 10.0 + 5, speaker = "them", src = "not before the freeze", dst = "封版前不行", voice = 2))
+        }
+        val longTitle = "第一议题名称很长 / 第二议题名称很长 / 第三议题名称很长 / 第四议题名称很长 / 第五议题名称很长"
+        val notes = MeetingNotes(
+            summary = "说话人1和说话人2讨论发布。",
+            topics = mutableListOf(NoteTopic(
+                start = 10.0,
+                title = longTitle,
+                summary = "说话人2提出延期。",
+                points = mutableListOf("说话人2认为测试不够"),
+                fishbone = Fishbone("", mutableListOf(
+                    FishboneBranch("说话人2的顾虑", "说话人1未完成回归", t = 15.0, support = 1),
+                    FishboneBranch("时间紧", "封版在即", t = 20.0, support = 1),
+                )),
+            )),
+        )
+        val s = Session(id = "20260103-040506", title = "会议 1月3日 04:05", startedAt = Instant.parse("2026-01-03T04:05:06Z"),
+                        lines = them.toMutableList(), notes = notes, voiceNames = mapOf("1" to "Alice", "2" to "Bob"))
+        val named = SpeakerLabels.named(notes, SpeakerLabels.names(s))
+        equal("Bob的顾虑", named.topics[0].fishbone!!.branches[0].label, "fishbone label renamed")
+        equal("Alice未完成回归", named.topics[0].fishbone!!.branches[0].detail, "fishbone detail renamed")
+
+        val md = TranscriptExport.markdown(s)
+        check(md.contains("Alice和Bob讨论发布。"), "markdown notes use speaker names")
+        check(md.contains(NotesEngine.shortenedTitle(longTitle)), "markdown shortens runaway topic title")
+        check(!md.contains(longTitle), "markdown does not emit unshortened runaway title")
+        check(md.contains("**为什么**"), "markdown falls back empty fishbone question to 为什么")
+        check(!md.contains("****"), "markdown never emits empty bold markers")
+
+        val docx = TranscriptExport.docx(s)
+        val doc = java.util.zip.ZipInputStream(docx.inputStream()).use { z -> while (z.nextEntry?.name != "word/document.xml") {}; z.readBytes().toString(Charsets.UTF_8) }
+        check(doc.contains("Alice和Bob讨论发布。"), "docx notes use speaker names")
+        check(doc.contains(NotesEngine.shortenedTitle(longTitle)), "docx shortens runaway topic title")
+        check(doc.contains(">为什么<"), "docx falls back empty fishbone question to 为什么")
+    }
+
+    fun speakerNamerSamplesHeadAndTailAndRejectsSelfGreeting() {
+        val big = (0 until 500).map { i ->
+            them(i, i % 2, text = if (i == 5) "大家好，我是左屏" else "we should discuss item $i", t = i * 5.0)
+        }
+        val sampled = SpeakerNamer.sample(big)
+        equal(400, sampled.size, "head+tail sample caps at 400")
+        equal("h0-0", sampled.first().id, "starts from beginning")
+        equal("h119-119", sampled[119].id, "keeps first 120 lines")
+        equal("h220-220", sampled[120].id, "jumps to last 280 lines")
+        equal("h499-499", sampled.last().id, "ends at last line")
+
+        check(SpeakerNamer.isSelfGreeting("肖老师", "大家好，肖老师好，我是左屏"), "greeting another person is flagged")
+        check(!SpeakerNamer.isSelfGreeting("左屏", "大家好，肖老师好，我是左屏"), "self-intro is not flagged")
+        check(!SpeakerNamer.isSelfGreeting("张明", "张明好久不见，我叫张明"), "self-intro overrides greeting pattern")
+
+        val lines = mutableListOf<TranscriptLine>()
+        for (i in 0 until 5) { lines += them(2 * i, 0, t = 2.0 * i); lines += them(2 * i + 1, 1, t = 2.0 * i + 1) }
+        lines += them(20, 0, "大家好，肖老师好，我是左屏", t = 20.0)
+        val (foundBad, refutedBad) = SpeakerNamer.read("{\"speakers\": [{\"speaker\": 1, \"name\": \"肖老师\", \"evidence\": \"L11\"}]}", lines)
+        equal(0, foundBad.size, "self-greeting rejected as speaker's own name")
+        equal(mapOf(0 to "肖老师"), refutedBad.toMap(), "refuted self-greeting recorded")
+        val (foundGood, _) = SpeakerNamer.read("{\"speakers\": [{\"speaker\": 1, \"name\": \"左屏\", \"evidence\": \"L11\"}]}", lines)
+        equal("左屏", foundGood[0]?.name, "actual self-introduction accepted")
     }
 
     // MARK: Strings
@@ -774,7 +887,7 @@ object Tests {
         equal("Live notes", Strings.L("实时纪要"), "plain strings still load")
         loadStrings("ja")
         equal("1文", Strings.LF("%lld 句", 1), "no stringsdict: the .strings value")
-        loadStrings("zh-Hans")   // the other tests read the Chinese
+        loadStrings("zh-Hans")
         val p = Strings.parsePlurals("<?xml version=\"1.0\"?>\n<!DOCTYPE plist>\n<plist version=\"1.0\"><dict><key>a &amp; b</key><dict>" +
             "<key>NSStringLocalizedFormatKey</key><string>%#@x@ &lt;</string><key>x</key><dict><key>one</key><string>%lld y</string>" +
             "<key>other</key><string>%lld ys</string></dict></dict></dict></plist>")
@@ -821,7 +934,6 @@ object Tests {
         return LingClient(key, fake, clock = clock)
     }
 
-    /// The start gate's time, moved on by each wait instead of waiting (one request at a time).
     private class FakeClock : GateClock() {
         val start = 1_000_000L
         var t = start
@@ -861,8 +973,6 @@ object Tests {
     }
 
     fun lingRidesOut429s() {
-        // Ling's 429s come in runs (two in a row lost a line with one retry): heard audio backs off
-        // 1, 2, 4 s and gets through; text translation fails at once so the caller can fall back.
         val calls = AtomicInteger()
         val clock = FakeClock()
         val ling = client(Fake { if (calls.incrementAndGet() <= 3) busy() else reply("LANG: en\nORIGINAL: Hi.\nTRANSLATION: 嗨。") }, clock)
@@ -892,7 +1002,6 @@ object Tests {
         val clock = FakeClock()
         equal("ok", client(Fake { if (calls.incrementAndGet() == 1) busy("5") else reply("ok") }, clock).chat("c", "i", Priority.Notes), "answered after the wait")
         check(clock.waits[0] in 5.0..5.5, "waited as asked, got ${clock.waits}")
-        // Asked to wait minutes: an outage, so the line goes now rather than after it.
         val outage = Fake { busy("120") }
         try { client(outage, FakeClock()).chat("c", "i", Priority.Translate, model = LingClient.AUDIO_MODEL, audio = byteArrayOf(1)); throw AssertionError("waited") }
         catch (e: LingException) { equal(LingException.Kind.RateLimited, e.kind, "given up") }
@@ -910,11 +1019,9 @@ object Tests {
         val fake = Fake { if (calls.incrementAndGet() == 1) busy() else reply("notes") }
         val ling = client(fake, clock)
         try { ling.chat("first", "i", Priority.Translate) } catch (_: LingException) {}
-        // A translation that wouldn't retry fails at once, without spending a request on the limit…
         try { ling.chat("second", "i", Priority.Translate); throw AssertionError("sent during the pause") }
         catch (e: LingException) { equal(LingException.Kind.RateLimited, e.kind, "busy") }
         equal(1, fake.calls.size, "nothing sent")
-        // …and one that would waits at the gate until the pause is over, then goes.
         equal("notes", ling.chat("notes", "i", Priority.Notes), "notes after the pause")
         check(clock.waits.sum() in 1.0..1.5, "held for the pause, got ${clock.waits}")
     }
@@ -950,7 +1057,6 @@ object Tests {
             val ling = client(fake)
             val a = thread { ling.chat("first", "i", Priority.Notes) }
             Thread.sleep(20)
-            // Queued while the gate is closed: the translation goes before the earlier notes call.
             val b = thread { ling.chat("notes", "i", Priority.Notes) }
             Thread.sleep(20)
             val c = thread { ling.chat("translate", "i", Priority.Translate) }
@@ -962,8 +1068,6 @@ object Tests {
     }
 
     fun listenEndToEnd() {
-        // Two stretches of "speech", told apart by length (1 s, then 1.6 s); the fake Ming answers
-        // the first one slower, and lines still come out in order.
         val fake = Fake { body ->
             if (body.contains("Ming-3.0-audio-flash")) {
                 val url = content(body, 1).arr()[0].obj()!!["audio_url"].obj()!!["url"] as String
@@ -995,8 +1099,6 @@ object Tests {
     }
 
     fun listenServerErrors() {
-        // A gateway answering 502 to every stretch: no subtitles, so from the third in a row the banner
-        // says the service is erring (not after one or two); the next stretch heard clears it.
         val calls = java.util.concurrent.atomic.AtomicInteger()
         val fake = Fake { body ->
             if (!body.contains("Ming-3.0-audio-flash")) reply("{}")
@@ -1011,7 +1113,6 @@ object Tests {
             val engine = ListenEngine(ling, Translator(ling), store, NotesEngine(ling, store), AppSettings(target = "zh-CN"))
             val seen = java.util.Collections.synchronizedList(mutableListOf<Pair<String?, Int>>())
             engine.onChange { seen.add(engine.problem to calls.get()) }
-            // Four times real time: each reply is back before the next stretch goes, as in a meeting.
             val src = PcmAudioSource({ concat(*Array(4) { concat(tone(1.0), silence(3.0)) }) }, speed = 4.0)
             val ended = CountDownLatch(1)
             src.onEnded = { ended.countDown() }
@@ -1050,8 +1151,6 @@ object Tests {
     }
 
     fun holdToSayAndEchoGate() {
-        // The other side speaks English; I hold and say something (a different length of tone),
-        // then the phone "speaks" while a tone plays: that must not become the other side's line.
         val fake = Fake { body ->
             val system = content(body, 0) as String
             if (system.contains("into English")) reply("LANG: zh-CN\nORIGINAL: 你好。\nTRANSLATION: Hello.")
@@ -1084,7 +1183,7 @@ object Tests {
             equal("Hello." to "en", spoken, "spoken in their language")
             engine.muted = true
             src.push(concat(tone(2.0), silence(1.2)))
-            Thread.sleep(300) // mute lasts as long as the voice plays: let the worker take what came in meanwhile
+            Thread.sleep(300)
             engine.muted = false
             src.push(silence(1.0))
             Thread.sleep(300)
@@ -1097,7 +1196,6 @@ object Tests {
     }
 
     fun anUnreachableServiceIsTriedOncePer15s() {
-        // The service doesn't answer; Google does.
         val fake = Fake { body -> if (body.contains("Subtitle:")) Transport.Response(500, "") else Transport.Response(200, "[[[\"你好\",\"Hello\"]]]") }
         val old = LingClient.spacing
         LingClient.spacing = 0.0
@@ -1118,7 +1216,6 @@ object Tests {
     }
 
     fun anUntranslatedSentenceIsNeitherSentNorRecorded() {
-        // Ming hears me but returns no translation, and Ling and Google both fail.
         val fake = Fake { body ->
             if (body.contains("Ming-3.0-audio-flash")) reply("LANG: zh-CN\nORIGINAL: 你好。")
             else Transport.Response(500, "")
@@ -1159,13 +1256,11 @@ object Tests {
             engine.onSaid = { text, _ -> spoken = text }
             val src = ManualSource()
             engine.start(src, "mic")
-            // Nobody spoke: the room's hush only, loud enough for the old check (rms 0.004).
             val hush = ShortArray(16000 * 2) { ((if (it % 2 == 0) 1 else -1) * 0.004 * 32767).toInt().toShort() }
             engine.hold(); src.push(hush); engine.release(); src.push(silence(0.3))
             Thread.sleep(600)
             equal(0, asked, "a silent hold isn't sent to the service")
             equal("没听到声音，靠近手机再说", engine.sayProblem, "and says why")
-            // Ming hears only 嗯: nothing said.
             engine.hold(); src.push(tone(1.2)); engine.release(); src.push(silence(0.3))
             val until = System.currentTimeMillis() + 4000
             while (asked == 0 && System.currentTimeMillis() < until) Thread.sleep(20)
@@ -1207,6 +1302,19 @@ object Tests {
         equal(1, c.label(near(b, 8), 3.0), "the second again")
         c.merge(1, 0)
         equal(0, c.label(near(b, 9), 3.0), "after a merge, either voice goes to the one kept")
+
+        val g = VoiceClusterer()
+        val base = FloatArray(4).apply { this[0] = 1f }
+        val orth = FloatArray(4).apply { this[1] = 1f }
+        fun atSim(sim: Float): FloatArray {
+            val s = kotlin.math.sqrt(1f - sim * sim)
+            return FloatArray(4) { i -> base[i] * sim + orth[i] * s }
+        }
+        equal(0, g.label(base, 2.5), "seed cluster 0")
+        equal(null, g.label(atSim(0.54f), 2.5), "between startNew (0.52) and join (0.56) neither joins nor starts new")
+        equal(0, g.label(atSim(0.58f), 2.5), "0.58 joins cluster 0 without adapting centroid")
+        equal(0, g.label(atSim(0.58f), 1.0), "short clip joins without adapting centroid")
+        equal(1, g.label(atSim(0.50f), 2.5), "below startNew (0.52) starts cluster 1")
     }
 
     fun numbersWaitForTwoVoices() {
@@ -1232,7 +1340,6 @@ object Tests {
         check(found[1]!!.evidence.startsWith("00:40 “Thanks"), "evidence is the line: ${found[1]!!.evidence}")
         equal(mapOf(0 to "Christina"), refuted.toMap(), "no evidence near the voice")
         equal(0, SpeakerNamer.read("not json", lines).first.size, "not JSON")
-        // Without JSON mode (a host that refuses it) the reply may come fenced.
         equal("George", SpeakerNamer.read("```json\n{\"speakers\": [{\"speaker\": 2, \"name\": \"George\", \"evidence\": \"L11\"}]}\n```", lines).first[1]?.name, "fenced")
         check(SpeakerNamer.content(lines)!!.contains("说话人1"), "Ling sees the numbers")
         check(SpeakerNamer.holds(found[1]!!, 1, lines), "the guess stands while its line does")
@@ -1255,7 +1362,6 @@ object Tests {
         check(NotesEngine.prompt(MeetingNotes(), lines, 0, "Chinese", false).contains("对方] "), "no voices: 对方")
     }
 
-    /// Ming cuts "so we will ship" | "on Friday then." mid-sentence; `voices` says whose each half is.
     private fun halves(voices: List<Int>): Pair<List<Pair<Int?, String>>, Int> {
         val fake = Fake { body ->
             if (body.contains("Ming-3.0-audio-flash")) {
@@ -1271,7 +1377,6 @@ object Tests {
             val ling = client(fake)
             val store = SessionStore()
             val engine = ListenEngine(ling, Translator(ling), store, NotesEngine(ling, store), AppSettings(target = "zh-CN"))
-            // Each "voiceprint" is the voice to give: one dimension, and a clusterer stand-in below.
             engine.speakers = object : SpeakerTagger(object : Voiceprinter {
                 override fun embed(samples: ShortArray) = synchronized(order) { floatArrayOf(order.next().toFloat()) }
             }) { override fun label(vector: FloatArray?, seconds: Double) = vector?.get(0)?.toInt() }
@@ -1307,7 +1412,7 @@ object Tests {
             val store = SessionStore()
             val engine = ListenEngine(ling, Translator(ling), store, NotesEngine(ling, store), AppSettings(target = "zh-CN"))
             engine.speakers = object : SpeakerTagger(object : Voiceprinter {
-                override fun embed(samples: ShortArray): FloatArray { Thread.sleep(600); return floatArrayOf(1f) } // a phone that can't keep up
+                override fun embed(samples: ShortArray): FloatArray { Thread.sleep(600); return floatArrayOf(1f) }
             }) { override fun label(vector: FloatArray?, seconds: Double) = if (vector == null) null else 0 }
             val src = PcmAudioSource({ concat(*Array(5) { concat(tone(1.0), silence(1.0)) }) }, speed = 0.0)
             val ended = CountDownLatch(1)
@@ -1391,7 +1496,7 @@ object Tests {
         val w = watch()
         equal(null, w.tick(5_000.0, zoom, true), "a muted webinar is still a meeting")
         equal(null, w.pending, "no prompt")
-        val plain = watch(followApps = false) // Android: a call says nothing
+        val plain = watch(followApps = false)
         equal(null, plain.tick(600.0, zoom, true), "prompts")
         equal(MeetingEndWatch.Reason.Silence, plain.pending?.reason, "silence counts")
     }
@@ -1417,7 +1522,6 @@ object Tests {
     }
 
     fun endsAtTheGivenTime() {
-        // An ended-by-itself meeting is stored as ending at the time given, not when it stopped.
         val store = SessionStore()
         val s = store.begin(java.time.Instant.parse("2026-11-04T10:00:00Z"))
         store.append(s.id, TranscriptLine(id = "h1-1", t = 1.0, src = "Hi", srcLang = "en", dstLang = "zh-CN"))
@@ -1432,7 +1536,7 @@ object Tests {
 
     fun findsTheNewestAndroidRelease() {
         val feed = Json.write(listOf(
-            release("v1.10.0", "Cicada-1.10.0.dmg"),                                   // Mac only: skipped
+            release("v1.10.0", "Cicada-1.10.0.dmg"),
             release("v1.11.0", "Cicada-1.11.0-Android.apk", draft = true),
             release("v1.12.0", "Cicada-1.12.0-Android.apk", pre = true),
             release("v1.9.2", "Cicada-1.9.2-Windows-x64.zip", "Cicada-1.9.2-Android.apk"),

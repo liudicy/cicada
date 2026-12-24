@@ -16,8 +16,6 @@
 "翻一句要 %@ 秒，超过 6 秒这句就不等它了。换一个更小的模型会快一些。" = "One sentence takes %@ s, and anything over 6 s isn't waited for. A smaller model will be faster.";
 "这个模型先思考再回答，翻一句要 %@ 秒，超过 6 秒会改用 Google。在服务端关掉思考，或换一个不思考的模型。" = "This model thinks before answering: one sentence takes %@ s, and anything over 6 s falls back to Google. Turn thinking off on the server, or pick a model that doesn't think.";
 "翻一句要 %@ 秒，超过 6 秒会改用 Google。换一个更小的模型会快一些。" = "One sentence takes %@ s, and anything over 6 s falls back to Google. A smaller model will be faster.";
-"%@ 不认上面的 key，给它单独填一个。" = "%@ doesn't accept the key above. Give it its own.";
-"这个模型没按要求返回 JSON，写不了纪要。换一个通用模型。" = "This model didn't return JSON, so it can't write notes. Try a general-purpose model.";
 "这台 Mac 访问不到 %@，开会时先用本机识别。" = "This Mac can't reach %@; meetings use on-device recognition for now.";
 "知了没有本地网络权限，连不上 %@，开会时先用本机识别。" = "Cicada isn't allowed on the local network, so it can't reach %@. Meetings use this Mac's recognition for now.";
 "%@ 没接受音频（HTTP %lld），开会时先用本机识别。" = "%@ didn't accept the audio (HTTP %lld); meetings use on-device recognition for now.";
@@ -51,9 +49,6 @@
 "更快、更省" = "Faster, cheaper";
 "女" = "Female";
 "男" = "Male";
-"快、够用" = "Fast, good enough";
-"效果最好" = "Best quality";
-"稳定、省" = "Steady, cheaper";
 "和 Ling 同款" = "Same as Ling";
 "中文好" = "Great at Chinese";
 "效果和价格最均衡" = "Best balance of quality and price";
@@ -63,7 +58,6 @@
 
 /* AISettings */
 "现在能用的" = "What works now";
-"语音识别校对" = "Speech proofreading";
 "用 %@" = "Uses %@";
 "连上 %@ 后可用" = "Available once %@ is reachable";
 "换好 key 后可用" = "Available with a working key";
@@ -84,10 +78,6 @@
 "整句用它；不行时换 Google" = "Used for full sentences; falls back to Google";
 "先用 Google 翻译" = "Google Translate for now";
 "没有 key 时照常可用" = "Works without a key";
-"改正听错的词" = "Fix misheard words";
-"已关" = "Off";
-"随翻译一起发，几乎不多花" = "Sent with the translation, barely any extra cost";
-"在“词表”里打开" = "Turn on in Word list";
 "同传声音" = "Interpreting voice";
 "本机" = "On-device";
 "你自己的声音" = "Your own voice";
@@ -96,10 +86,6 @@
 "换用 Ling 才有" = "Switch to Ling to use";
 "语音识别" = "Speech recognition";
 "识别和翻译一步完成" = "Transcribed and translated in one step";
-"会议的声音会发给 %@ 识别；连不上时用本机" = "Meeting audio goes to %@; falls back to this Mac if unreachable";
-"更快，不花钱，声音不出这台 Mac" = "Faster, free, and audio never leaves this Mac";
-"云端校对" = "Cloud proofread";
-"整句再请云端识别一遍，记录更准" = "Each sentence is re-recognized in the cloud for a more accurate record";
 "更快，不花钱" = "Faster, and free";
 "自己选模型" = "Choose models yourself";
 "模型" = "Model";
@@ -108,12 +94,8 @@
 "纪要和整句翻译" = "Notes and sentence translation";
 "声音模型" = "Voice model";
 "同传念给对方" = "Speaks to the room when interpreting";
-"语音识别模型" = "Recognition model";
-"把会议声音转成文字" = "Turns meeting audio into text";
 "一小时会议约 ¥0.15–1（目前优惠价）。说话的声音分段发给 Ling 识别和翻译；会议录音和文字记录只存在这台 Mac 上。" = "Roughly ¥0.15–1 for an hour-long meeting at current promotional pricing. Speech is sent to Ling in short segments for transcription and translation; recordings and transcripts stay on this Mac.";
 "一小时会议约 ¥0.15–1（目前优惠价）。发出去的只有文字（用你自己的声音时还有那段录音），语音识别留在本机。" = "About ¥0.15–1 per hour of meeting (current discount pricing). Only text is sent (plus your voice sample if you use your own voice); speech recognition stays on this Mac.";
-"按 Step Plan 套餐额度计费。会议的声音和文字会发给 StepFun；录音和文字记录只存在这台 Mac 上。" = "Uses your Step Plan quota. Meeting audio and text go to StepFun; recordings and transcripts stay on this Mac.";
-"按 Step Plan 套餐额度计费。发出去的只有文字，语音识别留在本机。" = "Uses your Step Plan quota. Only text leaves this Mac; speech recognition stays on device.";
 "跑在你自己的机器上，不按量计费。" = "Runs on your own machine, with no usage charges. ";
 "费用以这个服务为准。" = "Charges are set by this service. ";
 "会议的语音和文字只发给 %@，不经过 Google 等外部服务。" = "Meeting audio and text go only to %@, never through Google or other outside services.";
@@ -121,8 +103,8 @@
 "发出去的只有文字，语音识别留在本机。" = "Only text is sent; speech recognition stays on this Mac.";
 "按所选模型计费。发出去的只有文字，语音识别留在本机。" = "Billed by chosen model. Only text is sent; speech recognition stays on-device.";
 "每样可以接不同的机器；这台 Mac 和局域网里的服务可以用 http。" = "Each can use a different machine; services on this Mac or your local network can use http.";
+"填上地址和模型" = "Add an address and a model";
 "正在检查…" = "Checking…";
-"纪要写不了" = "Can't write notes";
 "翻译和纪要" = "Translation and notes";
 "没填，用本机声音" = "Not set: the Mac's voice";
 "不用 Google 翻译；说话时要等整句说完才出译文" = "No Google Translate; translation appears after each sentence ends";
@@ -133,9 +115,7 @@
 "key 只存在这台 Mac 上（只有你的账户能读），只发给 %@" = "The key is stored only on this Mac (readable only by your account) and sent only to %@";
 "只存在这台 Mac 上（只有你的账户能读），只发给 %@（%@）" = "Stored only on this Mac (readable only by your account) and sent only to %@ (%@)";
 "局域网里的服务器：macOS 会问一次能否访问本地网络，点“允许”。" = "A server on your local network: macOS asks once whether Cicada may use the local network. Click Allow.";
-"%@ 和 %@" = "%@ and %@";
 "你填的地址" = "the URL you entered";
-"填上地址和模型" = "Add an address and a model";
 "没有本地网络权限" = "Local network not allowed";
 "暂时连不上" = "Can't connect right now";
 "这个 key 用不了" = "This key doesn't work";
@@ -145,32 +125,40 @@
 "已连接" = "Connected";
 "翻一句 %@ 秒" = "%@ s a sentence";
 "地址" = "URL";
-"更换" = "Change";
-"本机和局域网服务可不填" = "Optional on this Mac or your local network";
-"这是 %@ 的 key。" = "This key is for %@.";
 "例如 qwen3:14b" = "e.g. qwen3:14b";
-"用来写实时纪要、识别说话人，默认和翻译用同一个" = "For live notes and telling speakers apart. Same as translation unless you pick one.";
-"跟上面一样" = "Same as above";
+"这是 %@ 的 key。" = "This key is for %@.";
+"更换" = "Change";
 "保存并检查" = "Save and check";
-"能写纪要 · %@ 秒" = "Writes notes · %@ s";
-"key 不对" = "Wrong key";
+"本机和局域网服务可不填" = "Optional on this Mac or your local network";
 "能写纪要" = "Can write notes";
+"纪要写不了" = "Can't write notes";
 "会先思考" = "Thinks first";
 "不思考" = "Doesn't think";
-"纪要" = "Notes";
+"%@ 不认上面的 key，给它单独填一个。" = "%@ doesn't accept the key above. Give it its own.";
+"这个模型没按要求返回 JSON，写不了纪要。换一个通用模型。" = "This model didn't return JSON, so it can't write notes. Try a general-purpose model.";
+"%@ 和 %@" = "%@ and %@";
+"用来写实时纪要、识别说话人，默认和翻译用同一个" = "For live notes and telling speakers apart. Same as translation unless you pick one.";
+"能写纪要 · %@ 秒" = "Writes notes · %@ s";
+"key 不对" = "Wrong key";
 "同一个服务" = "Same service";
 "另一个服务" = "Another service";
-"移除" = "Remove";
 "不填就用上面的 key" = "Empty: the key above";
 "和翻译模型一样" = "Same as translation";
+"这个地址没列出模型，直接填名字" = "This address lists no models. Type the name.";
+"重新获取" = "Refresh";
+"搜索或输入模型" = "Search or type a model";
+"用 %@（列表里没有）" = "Use %@ (not listed)";
+"%@ 列出 %lld 个模型" = "%1$@ lists %2$lld models";
 "上次正常" = "Worked last time";
 "上次没出声" = "Silent last time";
 "需支持 /audio/speech；不填则用本机声音。" = "Needs /audio/speech; leave blank to use the on-device voice.";
 "例如 qwen3-tts" = "e.g. qwen3-tts";
 "声音" = "Voice";
 "例如 vivian" = "e.g. vivian";
+"跟上面一样" = "Same as above";
 "自建服务" = "Your service";
 "会议的声音会发到 %@；连不上时用本机" = "Meeting audio goes to %@; this Mac takes over if it can't be reached";
+"更快，不花钱，声音不出这台 Mac" = "Faster, free, and audio never leaves this Mac";
 "需支持 /audio/transcriptions，例如 Qwen3-ASR、Whisper。下一场会议起生效。" = "Needs /audio/transcriptions, e.g. Qwen3-ASR or Whisper. Takes effect from the next meeting.";
 "填上模型才会用它识别。" = "Add a model to recognize with it.";
 "例如 qwen3-asr" = "e.g. qwen3-asr";
@@ -187,6 +175,7 @@
 "不填 key 时，字幕和翻译仍可正常使用" = "Subtitles and translation work without a key";
 "取消" = "Cancel";
 "改用 %@" = "Switch to %@";
+"移除" = "Remove";
 "%@ · 响应约 %@ 秒" = "%1$@ · responds in about %2$@ s";
 "先用本机声音" = "Using this Mac's voice for now";
 "上次同传时正常" = "Worked last time it interpreted";
@@ -195,12 +184,6 @@
 "没有 key 时用本机声音" = "Uses the Mac's voice without a key";
 "没填声音模型，用本机声音" = "No voice model set; using on-device voice";
 "%@ 暂不能出声音，用本机声音" = "%@ doesn't support voice yet; using on-device voice";
-"每句说完后用云端模型再识别一遍并重译，实时字幕仍走本机" = "Re-recognizes and retranslates each finished sentence in the cloud; live subtitles stay on device";
-"实时字幕走本机，每句说完用 %@（%@）校对记录；共用上方 key" = "Live subtitles stay on device; each finished sentence is proofread with %@ (%@) using the key above";
-"去小米 MiMo 开放平台领 key ↗" = "Get a key from the Xiaomi MiMo platform ↗";
-"接口地址" = "Endpoint";
-"保存" = "Save";
-"只发句子的录音（小米 MiMo 约 ¥0.5/小时）。key 只存在这台 Mac 上。" = "Only sentence audio is sent (Xiaomi MiMo ≈ ¥0.5/hour). The key stays on this Mac.";
 "其他（兼容 OpenAI）" = "Other (OpenAI-compatible)";
 "（推荐）" = " (Recommended)";
 "模型名" = "Model name";
@@ -210,11 +193,6 @@
 "填其他模型名…" = "Enter another model name…";
 "其他" = "Other";
 "选一个" = "Choose one";
-"这个地址没列出模型，直接填名字" = "This address lists no models. Type the name.";
-"重新获取" = "Refresh";
-"搜索或输入模型" = "Search or type a model";
-"用 %@（列表里没有）" = "Use %@ (not listed)";
-"%@ 列出 %lld 个模型" = "%1$@ lists %2$lld models";
 
 /* AboutPanel */
 "把 Mac 正在播放的声音变成实时双语字幕和会议纪要" = "Live bilingual subtitles and meeting notes from whatever your Mac is playing";
@@ -235,6 +213,7 @@
 "导入录音或视频…" = "Import Recording or Video…";
 "停止转写" = "Stop Transcribing";
 "会议记录" = "Meetings";
+"纪要" = "Notes";
 "停止记录" = "Stop Recording";
 "立即更新纪要" = "Update Notes Now";
 "收起后的新内容" = "New Since Collapsed";
@@ -293,31 +272,8 @@
 "已经 %lld 分钟没人说话" = "No one has spoken for %lld min";
 "%lld 秒后结束会议并整理纪要" = "Ending in %lld s and writing up the notes";
 "%@ 已改成 %@" = "%1$@ is now %2$@";
-"输入名字" = "Type a name";
-"这个人是谁？" = "Who is this?";
-"写上名字后，这场记录会按这个名字显示。要下次自动认出，再点“记住这个声音”。" = "This meeting will show this name. To recognize them next time, also choose “Remember this voice”.";
 "%@ 已并入 %@" = "%1$@ merged into %2$@";
 "%@ 这句已改给 %@" = "%1$@ line moved to %2$@";
-"已认出 %@" = "Recognized %@";
-"这次不再按声纹认人" = "Stop recognizing by voice for this meeting";
-"记住“%@”的声音？" = "Remember the voice of “%@”?";
-"请先确认对方知道。声纹只保存在这台 Mac，用于以后会议认出这个人，可随时在人员库里删除。" = "Make sure they know first. The voiceprint stays only on this Mac, is used to recognize this person in later meetings, and can be deleted from People anytime.";
-"记住" = "Remember";
-"不用" = "Not now";
-"没有可用的录音" = "No usable recording";
-"打开“保存会议录音”，或用导入的录音文件建立声纹。" = "Turn on Save meeting audio, or use an imported recording to create a voiceprint.";
-"先给这个人起个名字" = "Name this person first";
-"在“是谁”里输入名字后，再记住这个声音。" = "Type a name under Who, then remember this voice.";
-"知道了" = "OK";
-"这个声音还不够清楚" = "This voice isn't clear enough";
-"换一段更长、更安静的发言再试。" = "Try a longer, quieter stretch of speech.";
-"没记住这个声音" = "Couldn't remember this voice";
-"删除这场会议的录音？" = "Delete this meeting's recording?";
-"可释放 %@。文字记录和纪要都会保留；删除后不能再云端校对，录音也找不回来。" = "Frees %@. The transcript and notes stay; after deletion cloud proofreading is no longer possible and the recording can't be recovered.";
-"删除录音" = "Delete recording";
-"重新整理纪要？" = "Regenerate the notes?";
-"这场纪要手工修改过，重新整理会用当前文字记录生成的内容覆盖你的修改。" = "These notes were edited by hand; regenerating from the current transcript will overwrite your edits.";
-"重新整理" = "Regenerate";
 "导入" = "Import";
 "欢迎使用%@" = "Welcome to %@";
 "设置" = "Settings";
@@ -409,56 +365,6 @@
 "对方" = "Them";
 "%@ · %lld 字" = "%@ · chars: %lld";
 
-/* FixViews */
-"改这句" = "Edit line";
-"记进词表，以后自动改" = "Save to Word list for next time";
-"听成" = "Heard as";
-"整场听成 %@ 的 %lld 处都改" = "All %2$lld places heard as %1$@ in this meeting";
-"只改这一处" = "Just this one";
-"回车 改成 · esc 取消" = "Return to apply · Esc to cancel";
-"改成" = "Apply";
-"改了 %lld 处听错的词" = "Misheard words fixed: %lld";
-"对" = "Yes";
-"不对" = "No";
-"改成…" = "Change to…";
-"改了 %lld 处听错的词，%lld 处等你确认" = "Misheard words fixed: %lld · %lld to confirm";
-
-/* FolderExport */
-"纪要没存到文件夹" = "Notes weren't saved to the folder";
-"知了没有权限写入 %@。点按去设置" = "Cicada isn't allowed to write to %@. Click to open Settings";
-
-/* FolderExportViews */
-"上次存于 %@ · %@" = "Last saved %@ · %@";
-"存到文件夹" = "Save to folder";
-"纪要和文字记录存成 Markdown；文件夹同步到哪，内容就到哪" = "Notes and transcript as Markdown; wherever the folder syncs, they go too";
-"位置" = "Location";
-"以前的会议" = "Earlier meetings";
-"还有 %lld 场没存" = "%lld not saved yet";
-"正在确认能写入 %@…" = "Checking Cicada can write to %@…";
-"Obsidian 库" = "Obsidian vault";
-"打开" = "Open";
-"更改…" = "Change…";
-"也存一份" = "Save them too";
-"其他文件夹…" = "Another folder…";
-"去系统设置" = "Open System Settings";
-"没有权限写入 %@" = "Not allowed to write to %@";
-"找不到 %@" = "Can't find %@";
-"接上或换个文件夹后自动补存" = "Saves once it's back, or pick another folder";
-"没存上" = "Not saved";
-"%lld 场会议没存上，允许后自动补存" = "%lld meetings not saved; they save once allowed";
-"在系统设置里允许知了，或换个文件夹" = "Allow Cicada in System Settings, or pick another folder";
-"Obsidian 库「%@」" = "Obsidian vault “%@”";
-"在库里新建 Cicada 文件夹" = "A new Cicada folder inside it";
-"存到哪里" = "Save where";
-"macOS 可能会问一次能不能访问这个位置" = "macOS may ask once whether Cicada can use this location";
-"存到这里" = "Save here";
-"会后把纪要和文字记录存成 Markdown 到这里" = "After each meeting, notes and transcript are saved here as Markdown";
-"已存到 %@ ·" = "Saved to %@ ·";
-"没存到文件夹 ·" = "Not saved to the folder ·";
-"整理好后存到 %@" = "Saves to %@ once the notes are ready";
-"在访达中显示" = "Show in Finder";
-"去设置" = "Open Settings";
-
 /* ImportViews */
 "重新转写" = "Transcribe Again";
 "排队中，前面还有 %lld 个文件" = "Queued, %lld files ahead";
@@ -485,8 +391,6 @@
 /* LanguageSettings */
 "听对方" = "Listening";
 "同声传译" = "Interpreting";
-"自动翻译" = "Auto translate";
-"关闭后会议和转写都不翻译，只保留原文，节省 token" = "When off, live meetings and transcriptions keep original text only to save tokens";
 "对方说的语言" = "Language they speak";
 "字幕" = "Subtitles";
 "只看原文时不翻译，也不用 Ling 额度" = "Original: no translation, no Ling quota";
@@ -539,20 +443,11 @@
 
 /* ListenPill */
 "开始听" = "Start listening";
+"知了" = "Cicada";
+"会议已自动结束" = "Meeting ended by itself";
 "显示字幕条" = "Show Subtitle Bar";
 "显示实时纪要" = "Show Live Notes";
 "结束" = "End";
-
-/* LiveFixes */
-"已收进人名和术语，稍后再看" = "Saved to Names and terms for later";
-"已改 %@ → %@，记进词表" = "%@ → %@ · Saved to Word list";
-"这场不再问 %@" = "Won't ask about %@ again in this meeting";
-"已改回 %@，这场不再改" = "Reverted to %@ for this meeting";
-"已改 %lld 处：%@ → %@，记进词表" = "Changed %lld: %@ → %@ · Saved to Word list";
-"已改 %lld 处：%@ → %@" = "Changed %lld: %@ → %@";
-
-/* Localization */
-"知了" = "Cicada";
 
 /* MicUsersView */
 "顺便关掉自动调节麦克风音量和降噪，译文会更清楚" = "Also turn off automatic mic volume and noise suppression so the translation sounds clearer";
@@ -575,11 +470,6 @@
 "%@，对方能听到译文" = "%@: they hear the translation";
 "其他麦克风" = "Another mic";
 
-/* Notes */
-"未识别" = "Unidentified";
-"说话人 %lld" = "Speaker %lld";
-"待办的负责人 %@" = " (%@)";
-
 /* NotesViews */
 "总结" = "Summary";
 "刚更新" = "Just updated";
@@ -589,15 +479,14 @@
 "议题" = "Topics";
 "结论" = "Conclusions";
 "结论和待办" = "Conclusions and to-dos";
+"负责人" = "Owner";
+"删除这条" = "Delete";
+"点一下修改" = "Click to edit";
+"⏎ 保存 · esc 取消" = "⏎ Save · esc Cancel";
+"⌘⏎ 保存 · esc 取消" = "⌘⏎ Save · esc Cancel";
 "人名和术语" = "Names and terms";
 "依据较少" = "Little evidence";
 "依据 %lld 句" = "Evidence: %lld";
-"点一下修改" = "Click to edit";
-"待办" = "To-dos";
-"负责人" = "Owner";
-"⏎ 保存 · esc 取消" = "⏎ Save · esc Cancel";
-"删除这条" = "Delete";
-"⌘⏎ 保存 · esc 取消" = "⌘⏎ Save · esc Cancel";
 "正在讲" = "Now";
 "新" = "New";
 "看原话" = "See what was said";
@@ -609,8 +498,6 @@
 "鱼骨图" = "Fishbone";
 "为什么" = "Why";
 "依据较少，仅供参考" = "Little evidence; for reference only";
-"复制为图片" = "Copy as Image";
-"复制为文字" = "Copy as Text";
 "说话的内容会出现在这里" = "What's said will appear here";
 "%lld 句新内容" = "%lld new lines";
 "校准中" = "Refining";
@@ -629,15 +516,9 @@
 "有人开口后，约半分钟出第一版" = "First notes about 30 s after someone speaks";
 "已听到 %lld 句" = "Heard %lld lines";
 "会整理出" = "You'll get";
+"待办" = "To-dos";
 "正在生成纪要" = "Writing notes";
 "现在结束" = "End now";
-"改回" = "Revert";
-"这样改对吗？" = "Is this fix right?";
-"确认后整场一起改，以后也这样改" = "Applies to this meeting and future ones";
-"稍后再看" = "Decide later";
-"等你确认，还没改" = "Waiting for you, not changed yet";
-"听成 %@ · 改了 %lld 处" = "Heard as %@ · %lld fixed";
-"听成 %@" = "Heard as %@";
 
 /* NotesWindow */
 "译文和纪要等 %@ 恢复 · 字幕先显示原文" = "Translation and notes wait for %@ · subtitles show the original for now";
@@ -682,8 +563,10 @@
 "%@（原文）" = "%@ (original)";
 "会议已结束，正在整理完整版纪要…" = "Meeting ended; writing the full notes…";
 "会议已结束，文字记录已保存" = "Meeting ended; transcript saved";
+"会议已结束，速记版纪要已保存" = "Meeting ended; draft notes saved";
 "会议已结束，完整版纪要已整理好 · " = "Meeting ended; full notes ready · ";
 "现在没有在记录" = "Not recording";
+"整理完整版" = "Write Full Notes";
 "改用 %@ 重新整理" = "Rewrite in %@";
 "改用%@重新整理" = "Rewrite in %@";
 "在会议记录中查看" = "View in Meetings";
@@ -698,6 +581,7 @@
 "纪要等 %@ 恢复 · 字幕照常" = "Notes wait for %@ · subtitles carry on";
 "改用 Ling" = "Use Ling";
 "这轮纪要没写好 · 下轮自动补上" = "This round of notes didn't work · the next one catches up";
+"去设置" = "Open Settings";
 "换麦克风" = "Change mic";
 "连不上翻译，新字幕暂时只有原文" = "Can't reach translation; subtitles show the original only";
 "填 Ling key 后不用代理也能翻译，还会整理出纪要。" = "With a Ling key, translation works without a proxy, and you get notes too.";
@@ -843,7 +727,6 @@
 /* Overlay */
 "同传 · 你在说…  " = "Interpreting · you're speaking…  ";
 "同传 · 翻译中…  " = "Interpreting · translating…  ";
-"同传" = "Interpreted";
 "同传 · 你：" = "Interpreting · you: ";
 "关闭麦克风" = "Turn off mic";
 "打开麦克风" = "Turn on mic";
@@ -888,12 +771,12 @@
 /* SessionStore */
 "会议 %@" = "Meeting %@";
 "你 · 同传" = "You · interpreted";
+"未识别" = "Unidentified";
+"同传" = "Interpreted";
 
 /* SettingsWindow */
 "语言" = "Language";
-"词表" = "Word list";
 "通用" = "General";
-"存储空间" = "Storage";
 "诊断" = "Diagnostics";
 "有人说话时" = "While someone talks";
 "始终显示" = "Always";
@@ -933,9 +816,9 @@
 "说话" = "Speaking";
 "按住说话" = "Hold to talk";
 "不用按键" = "Hands-free";
-"开口就翻译，停顿 1 秒后说出去" = "Translates as you speak, sent after a 1-second pause";
 "打开麦克风时暂停" = "Paused while the mic is on";
 "开始听会议后生效" = "Starts when you start listening";
+"开口就翻译，停顿 1 秒后说出去" = "Translates as you speak, sent after a 1-second pause";
 "说%@，对方听到" = "You speak %@, they hear";
 "按键还需要“输入监控”权限" = "The key needs Input Monitoring";
 "系统麦克风还是 %@，别的软件听不到你" = "System mic is still %@; other apps can't hear you";
@@ -976,22 +859,13 @@
 "位置和大小" = "Position and size";
 "鼠标悬停可拖动位置，拖拽右下角可缩放大小" = "Hover to drag it; drag the bottom-right corner to resize";
 "恢复默认" = "Reset";
-"会后存一份" = "After the meeting";
 "导入的文件" = "Imported files";
 "保存会议录音" = "Save meeting audio";
 "只存在这台 Mac 上" = "Stored only on this Mac";
-"开始听时打开麦克风" = "Open the microphone when listening starts";
-"关掉后只听电脑声音；开会时再手动打开" = "Off: only the Mac's audio; open it by hand when a meeting starts";
 "说话人识别" = "Speaker identification";
 "按声音标出说话人 1、2…，只在这台 Mac 上处理" = "Labels lines Speaker 1, 2… by voice, on this Mac only";
-"每句都显示说话人" = "Speaker on every line";
-"连续同一个人说话时也重复标出，不再只在换人时标" = "Repeat the tag on every line, not only when the speaker changes";
-"记住说话人" = "Remember speakers";
-"按本机声纹认出以前见过的人；不会上传声音" = "Recognizes people by voice, on this Mac only";
-"人员库" = "People";
-"%lld 个人 · 声纹和备注" = "%lld saved · voiceprints and notes";
 "记录文件夹" = "Records folder";
-"管理" = "Manage";
+"打开" = "Open";
 "文件里说的" = "Spoken in the file";
 "译成“翻译成”里的语言" = "Translated into your Translate to language";
 "转完后生成纪要" = "Write notes when done";
@@ -1006,93 +880,19 @@
 "直接结束" = "End";
 "一直记录" = "Keep going";
 
-/* ShareProjection */
-"分享者" = "Sharer";
-
-/* ShareViews */
-"内容将上传至 cicada.indaloop.app，拿到链接的人都能看。" = "It will be uploaded to cicada.indaloop.app. Anyone with the link can read it.";
-"分享这场会议" = "Share this meeting";
-"内容" = "Content";
-"只分享纪要" = "Notes only";
-"纪要和双语全文" = "Notes and full bilingual transcript";
-"更改" = "Change";
-"密码保护" = "Password";
-"无密码" = "No password";
-"1 年有效" = "Open 1 year";
-"%lld 天有效" = "Open %lld days";
-"显示名字" = "Names shown";
-"不显示名字" = "No names";
-"生成并复制" = "Create & Copy";
-"用密码保护" = "Protect with a password";
-"有效期" = "Expires after";
-"显示说话人名字" = "Show speaker names";
-"预览卡显示摘要" = "Show the summary in link previews";
-"换一个" = "New one";
-"7 天" = "7 days";
-"30 天" = "30 days";
-"1 年" = "1 year";
-"1 年内有效" = "valid for 1 year";
-"%lld 天内有效" = "valid for %lld days";
-"「%@」会议记录" = "Meeting record: %@";
-"分享得太频繁了，请稍后再试。" = "Too many shares just now. Try again later.";
-"敏感内容检查暂时不可用，没有检查就不会分享。请稍后再试。" = "The check for sensitive content is unavailable right now, and nothing is shared unchecked. Try again later.";
-"分享功能暂时关闭了。" = "Sharing is turned off for now.";
-"请先更新知了。" = "Update Cicada first.";
-"这场会议太长，可以只分享纪要。" = "This meeting is too long. You can share just the notes.";
-"这场会议没有可分享的内容。" = "This meeting has nothing to share.";
-"连不上 cicada.indaloop.app，请检查网络。" = "Can't reach cicada.indaloop.app. Check your connection.";
-"服务器出了问题，请稍后再试。" = "Something went wrong on the server. Try again later.";
-"正在检查有没有敏感内容…" = "Checking for sensitive content…";
-"链接尚未生成。请先核对以下内容：" = "No link yet. Check these first:";
-"去掉后再检查一次；你的记录不会改动。" = "They'll be left out and checked again. Your record stays as it is.";
-"去掉这些内容后就没有可分享的了。" = "Nothing would be left to share without these.";
-"检测到潜在敏感内容" = "Possibly sensitive content found";
-"还有 %lld 处" = "And %lld more";
-"返回修改" = "Go back";
-"去掉这些内容后分享" = "Leave these out and share";
-"密码或密钥" = "Password or key";
-"未公开的公司信息" = "Unpublished company information";
-"不宜跨境传输的信息" = "Information not to send across borders";
-"个人身份信息" = "Personal identity data";
-"违法或危险内容" = "Illegal or dangerous content";
-"链接已复制" = "Link copied";
-"链接和密码已复制" = "Link and password copied";
-"已分享" = "Shared";
-"密码：%@" = "Password: %@";
-"复制" = "Copy";
-"%lld 天后失效" = "Expires in %lld days";
-"打开 %lld 次" = "Opened %lld times";
-"取消后链接立即失效" = "The link stops working right away";
-"已查看过的人可能留有副本。" = "People who already opened it may have kept a copy.";
-"暂不取消" = "Keep it";
-"取消分享" = "Stop sharing";
-"在浏览器中打开" = "Open in browser";
-"只复制链接" = "Copy link only";
-"只复制密码" = "Copy password only";
-"密码：%@（%@）" = "Password: %1$@ (%2$@)";
-"没有分享出去" = "Not shared";
-"重试" = "Retry";
-
 /* Shortcuts */
 "右 ⌥" = "Right ⌥";
 "请包含 ⌃ 或 ⌘，否则会影响正常打字" = "Include ⌃ or ⌘, or it would get in the way of typing";
 
-/* SpaceSettings */
-"文字记录和纪要只占很少空间，大头是录音" = "Transcripts and notes take little space; recordings are the bulk";
-"共 %@，其中录音 %@" = "%@ in total, %@ of it recordings";
-"%@，其中录音 %@" = "%@, of which %@ recordings";
-"云端校对中" = "Cloud proofreading";
-"无录音" = "No recording";
-
 /* SpeakEngine */
-"对方在说话时说的，没有说出去" = "Said while they were talking, so not sent";
 "无法准备语音识别：%@" = "Can't prepare speech recognition: %@";
 "同声传译是给线上会议用的" = "Interpreting is for online meetings";
 "还没装虚拟麦克风，线上的人听不到你" = "No virtual microphone yet, so people online can't hear you";
 "语音识别仍在准备中，请再按一次" = "Speech recognition is still getting ready; press again";
-"没听清你说的，没有说出去" = "Didn't catch what you said, so not sent";
 "没有虚拟麦克风 · 没有说出去" = "No virtual microphone · nothing was said";
 "这句没翻译成 · 没有说出去" = "This line wasn't translated · nothing was said";
+"对方在说话时说的，没有说出去" = "Said while they were talking, so not sent";
+"没听清你说的，没有说出去" = "Didn't catch what you said, so not sent";
 
 /* SpeakTest */
 "语音识别还没准备好，请稍后再试" = "Speech recognition isn't ready yet; try again shortly";
@@ -1179,29 +979,8 @@
 "再试一句" = "Try again";
 "复制报告" = "Copy report";
 
-/* SpeakerEnrollment */
-"这场会议没有可用的录音，先打开保存会议录音再试" = "This meeting has no usable recording. Turn on Save meeting audio first.";
-"这个人的发言太少，至少要有 3 句、6 秒左右的声音" = "This person has too little speech. At least 3 sentences and about 6 seconds are needed.";
-"声纹模型加载失败，稍后再试" = "Couldn't load the voiceprint model. Try again later.";
-
-/* SpeakerLibraryView */
-"声纹只保存在这台 Mac；可以写备注，也可以删除。" = "Voiceprints stay only on this Mac. Add notes or delete them here.";
-"还没有记住的人" = "No voices saved yet";
-"在会议里点一个说话人，选“记住这个声音”，下次就会自动认出。" = "In a meeting, open a speaker and choose Remember this voice; next time they will be recognized.";
-"资料" = "Details";
-"改名" = "Rename";
-"删除" = "Delete";
-"名字" = "Name";
-"%lld 段样本 · 最近 %@" = "%lld samples · last seen %@";
-"还没在新会议里出现" = "Not seen in a new meeting yet";
-"删除“%@”的声纹？" = "Delete the voiceprint for “%@”?";
-"之后的会议不会再自动认出这个人；已经生成的记录保持原样。" = "Future meetings won't recognize this person automatically. Existing records stay unchanged.";
-"共 %lld 个人" = "%lld saved";
-"全部删除" = "Delete all";
-"删除全部声纹？" = "Delete all voiceprints?";
-"之后所有会议都不会再自动认出人；已有记录保持原样。" = "All future meetings will stop recognizing people automatically. Existing records stay unchanged.";
-"人员资料" = "Person";
-"备注（公司、职位、下次要记住的事）" = "Notes (company, role, what to remember)";
+/* SpeakerID */
+"说话人 %lld" = "Speaker %lld";
 
 /* SpeakerViews */
 "会议室的麦克风听到的" = "Heard by the room mic";
@@ -1216,20 +995,11 @@
 "是谁" = "Who";
 "键盘暂时在这里，会议软件收不到 · 回车保存 · Esc 交还" = "Typing here, not in your meeting app · Return to save · Esc to give it back";
 "Ling 正在从对话里找名字…" = "Ling is looking for names in the conversation…";
+"输入名字" = "Type a name";
+"保存" = "Save";
 "Ling 从对话里认出" = "Found by Ling in the conversation";
 "Ling 从对话里认出：%@" = "Found by Ling in the conversation: %@";
 "不是 TA" = "Not them";
-"是 TA" = "Yes, that's them";
-"不是" = "No";
-"声纹库：可能是 %@（%lld%%）" = "Voice library: possibly %@ (%lld%%)";
-"声音像，但还不够确定。确认后，下次会议会直接认出。" = "It sounds similar, but isn't certain yet. Confirming makes the next meeting recognize them.";
-"更新声纹" = "Update voiceprint";
-"声纹库：%@" = "Voice library: %@";
-"这次会议按这个声纹标的。认错了可以只断开本次，不会删掉声纹。" = "This meeting was labelled with this voiceprint. If it's wrong, disconnect it for this meeting only; the profile stays.";
-"需要 3 句以上发言；声纹只保存在这台 Mac" = "Needs at least 3 sentences; the voiceprint stays on this Mac";
-"下次会议自动认出" = "Recognized automatically next time";
-"正在记住…" = "Remembering…";
-"记住这个声音" = "Remember this voice";
 "其实是同一个人" = "Actually the same person";
 "更多" = "More";
 "并入 %@" = "Merge into %@";
@@ -1255,9 +1025,8 @@
 "没能自动更新：%@。已打开下载页" = "Couldn’t update automatically: %@. Opened the download page";
 "安装后自动重新打开" = "Reopens after installing";
 "安装并重新打开" = "Install and Reopen";
+"重试" = "Retry";
 "登录时打开" = "Open at Login";
-"在 Dock 中显示" = "Show in Dock";
-"关掉后只在菜单栏，打开窗口时才出现" = "Off: menu bar only, in the Dock just while a window is open";
 "版本 %@" = "Version %@";
 "首次引导" = "Getting started";
 "请在“系统设置 › 通用 › 登录项”中允许" = "Allow it in System Settings › General › Login Items";
@@ -1294,7 +1063,6 @@
 "自动识别（%@）" = "Auto-detect (%@)";
 "要先加进系统的听写语言" = "Add it to the system's Dictation languages first";
 "选中后自动下载语音模型" = "Downloads its speech model when chosen";
-"会议已自动结束" = "Meeting ended by itself";
 "系统" = "System";
 "系统麦克风还是 %@" = "System mic is still %@";
 "别的软件现在听不到你说话" = "Other apps can't hear you now";
@@ -1312,9 +1080,6 @@
 "填入 API key 后可生成纪要；文字记录照常保存" = "Add an API key for notes; the transcript is saved either way";
 "桌边的人说话也会记下" = "People at the table are recorded too";
 "关着 · 只听电脑声音" = "Off · Mac audio only";
-"选择麦克风" = "Choose microphone";
-"会议室用哪个麦克风" = "Microphone for the room";
-"%@（只听得到戴的人）" = "%@ (hears only the wearer)";
 "译文从扬声器念出来" = "Translations are read out from the speakers";
 "系统麦克风换成 %@" = "System mic switches to %@";
 "译文送进 %@" = "Translations go into %@";
@@ -1335,17 +1100,10 @@
 "虚拟麦克风还没装好" = "Virtual mic isn't set up yet";
 "对方听到 %@ · %@" = "They hear %@ · %@";
 "对方听到 %@" = "They hear %@";
-"线上会议" = "Online meeting";
-"收录 Mac 播放的声音" = "Capture what the Mac plays";
-"现场会议" = "In-person meeting";
-"用麦克风收录房间里的说话声" = "Use the microphone for the voices in the room";
-"导入会议录音" = "Import a meeting recording";
-"把录好的音频文件变成一场会议记录" = "Turn a recorded audio file into a meeting record";
 "搜索" = "Search";
 "没有找到“%@”" = "Nothing found for “%@”";
 "收起更早的会议" = "Hide earlier meetings";
 "更早的会议" = "Earlier meetings";
-"本场 %lld / %lld" = "This meeting %lld / %lld";
 "只有录音" = "Recording only";
 "电脑和会议室" = "Mac + Room";
 "会议室" = "Room";
@@ -1355,10 +1113,10 @@
 "准备中" = "Preparing";
 "显示原文件" = "Show Original File";
 "在 Finder 中显示" = "Show in Finder";
+"重新整理纪要" = "Rewrite Notes";
 "恢复自动标题" = "Restore Automatic Title";
-"云端校对（保留时间轴与说话人）" = "Cloud proofread (keep timestamps & speakers)";
-"用本机引擎重转" = "Re-transcribe on this Mac";
-"用云端 ASR 引擎重转" = "Re-transcribe with cloud ASR";
+"复制记录 ID" = "Copy Record ID";
+"删除" = "Delete";
 "正在听，说话的内容会出现在这里" = "Listening; what's said will appear here";
 "转出的文字会陆续出现在这里" = "The transcript will appear here as it's made";
 "还没有文字记录" = "No transcript yet";
@@ -1366,21 +1124,14 @@
 "还没有会议" = "No meetings yet";
 "打开会议或视频，开始听后，每一场都会存在这里。" = "Open a meeting or a video and start listening: each one is kept here.";
 "先听一段示例" = "Try a sample first";
+"或导入录音、视频…" = "Or import a recording or video…";
 "转完后生成" = "After transcribing";
-"删除录音文件，文字记录和纪要保留" = "Delete the recording file; the transcript and notes stay";
-"选择目标语言，为这场文字记录生成或更新译文" = "Pick a target language to translate or re-translate this transcript";
-"用同声传译选定的声音（含克隆声音）朗读当前显示的原文或译文" = "Read the shown original or translation aloud using the selected interpreting voice (including your cloned voice)";
-"用当前文字记录重新生成纪要" = "Regenerate the notes from the current transcript";
 "收起原话" = "Hide original";
 "在纪要旁显示原话" = "Show the original beside the notes";
-"用保存的录音重新识别或云端校对；整场重转会先备份旧记录" = "Re-transcribe or proofread from the saved recording; full re-transcribe backs up the current transcript first";
-"云端校对中 %lld/%lld" = "Cloud proofreading %lld/%lld";
-"翻译中 %lld/%lld" = "Translating %lld/%lld";
-"停止朗读" = "Stop";
-"朗读" = "Read aloud";
-"正在整理纪要…" = "Writing notes…";
-"分享…" = "Share…";
+"复制为 Markdown" = "Copy as Markdown";
 "复制全文" = "Copy Everything";
+"复制为图片" = "Copy as Image";
+"复制为文字" = "Copy as Text";
 "导出 Markdown…" = "Export Markdown…";
 "导出 Word…" = "Export Word…";
 "导出字幕 SRT…" = "Export SRT Subtitles…";
@@ -1392,13 +1143,11 @@
 "这场会议没存录音 ·" = "No recording of this meeting ·";
 "全部 %lld 句" = "All %lld lines";
 "翻译中…" = "Translating…";
-"从这句开始朗读" = "Read aloud from here";
-"改这句…" = "Edit line…";
-"回到正在播放" = "Back to playing";
 "从这里播放" = "Play from here";
-"标记这个人叫什么" = "Name this person";
-"标记人名…" = "Name…";
-"记住这个声音…" = "Remember This Voice…";
+"回到正在播放" = "Back to playing";
+"正在整理完整版纪要…" = "Writing full notes…";
+"速记版纪要 · 完整版还没生成" = "Draft notes · full notes not yet written";
+"正在整理纪要…" = "Writing notes…";
 "纪要会在会议进行中自动生成" = "Notes are written during the meeting";
 "用 %@ 整理出总结、议题、结论和人名，约半分钟。" = "Uses %@ to organize summary, topics, conclusions, and names in ~30s.";
 "前往 设置 › AI 服务 填入 Ling 的 API key 后即可生成。" = "Add a Ling API key in Settings › AI Service to generate them.";
@@ -1429,6 +1178,9 @@
 "网络连不上，连上后会自动继续" = "No internet. It carries on once you're back online";
 "这台 Mac 的磁盘空间不够了" = "This Mac is low on disk space";
 "这台 Mac 上的语音模型已满 5 种" = "This Mac already holds the most speech models it allows (5)";
+"这台手机的存储空间不够了" = "This phone is low on storage";
+"这台手机上的语音模型已满 5 种" = "This phone already holds the most speech models it allows (5)";
+"没能开始听，再试一次" = "Couldn't start listening. Try again";
 "打开存储空间" = "Open Storage";
 "打开听写设置" = "Open Dictation Settings";
 "先用已装的：" = "Use one already here:";
@@ -1509,9 +1261,50 @@
 "读得有点慢，克隆的声音也会这么慢。请用平时说话的语速再录一次" = "Read a bit slowly: your cloned voice would be just as slow. Record again at your usual pace";
 "没听清录音内容，请换个安静的地方再录一次" = "Couldn't make out the recording; try again somewhere quiet";
 
-/* WordListSettings */
+/* Debug */
+"导入录音或视频" = "Import a Recording or Video";
+
+/* LiveViews */
+"会议室 · %@" = "Room · %@";
+"正在听 · %@" = "Listening · %@";
+"对方说和翻译成" = "They speak, and translate into";
+"%lld 人在说" = "%lld people talking";
+"纪要 · %lld 条新" = "Notes · %lld new";
+"开始说话后，字幕会出现在这里" = "Subtitles show up here once people start talking";
+
+/* RecordView */
+"只看 %@ · %lld 段 · 再点一下取消" = "Only %@ · %lld turns · tap again to clear";
+"只看这个人；按住可改名字，或和别人合并" = "Shows only this person; press and hold to rename or merge";
+"改名字" = "Rename";
+
+/* RecordsView */
+"%lld 人" = "%lld people";
+
+/* RoomListen */
+"正在准备…" = "Getting ready…";
+"请在设置里允许知了使用麦克风" = "Allow Cicada to use the microphone in Settings";
+"识别中断了，请重新开始听" = "Recognition stopped. Start listening again";
+
+/* RootView */
+"下一版就能用" = "Coming in the next version";
+
+/* SettingsView */
+"在 Ling 开放平台点“创建令牌”，复制以 sk- 开头的那串。" = "On the Ling platform, click “Create token” and copy the string that starts with sk-.";
+"打开 Ling 开放平台 ↗" = "Open the Ling platform ↗";
+"Ling 提示此令牌无效，请检查是否复制完整，或重新创建一个" = "Ling says this token is invalid. Check that you copied all of it, or create a new one";
+
+/* NotesViews: 改正听错的词 */
+"听成" = "Heard as";
+"改回" = "Revert";
+"这样改对吗？" = "Is this fix right?";
+"对" = "Yes";
+"不对" = "No";
+
+/* WordListSettings: 词表 */
+"词表" = "Word list";
 "还没有词。把常用的人名、产品名贴进来，会中就照这些写法改" = "No words yet. Paste in the names and products you often say, and meetings will use these spellings.";
 "最多 %lld 个，满了优先用最近的。只存在这台 Mac 上" = "Up to %lld, recent ones first. Stored only on this Mac";
+"最多 %lld 个，满了优先用最近的。只存在这台设备上" = "Up to %lld, recent ones first. Stored only on this device";
 "会中改正听错的词" = "Fix misheard words live";
 "走 %@，只发文字" = "Text only, via %@";
 "接上 AI 服务后才会改" = "Needs an AI service";
@@ -1520,167 +1313,248 @@
 "词" = "Words";
 "搜索词表" = "Search words";
 "粘贴导入…" = "Paste to import…";
-"已删除" = "Deleted";
-"点一下改写法" = "Click to change the spelling";
 "会中确认" = "Confirmed";
 "你加的" = "Added by you";
 "改过 %lld 次" = "Fixed ×%lld";
 "还没用上" = "Not used yet";
 "从词表里删掉" = "Remove from the list";
+"粘贴导入" = "Paste to import";
+"一行一个。常被听错的词，写在 = 后面" = "One per line. Put common mishearings after =";
+"第 %@ 行没加进去：超过 40 个字" = "Line %@ not added: over 40 characters";
+
+/* AISettings: 改正听错的词 */
+"改正听错的词" = "Fix misheard words";
+"已关" = "Off";
+"随翻译一起发，几乎不多花" = "Sent with the translation, barely any extra cost";
+"在“词表”里打开" = "Turn on in Word list";
+
+/* 改正听错的词: 改这句…, 撤销, 词表 */
+"改这句" = "Edit line";
+"记进词表，以后自动改" = "Save to Word list for next time";
+"整场听成 %@ 的 %lld 处都改" = "All %2$lld places heard as %1$@ in this meeting";
+"只改这一处" = "Just this one";
+"回车 改成 · esc 取消" = "Return to apply · Esc to cancel";
+"改成" = "Apply";
+"改了 %lld 处听错的词" = "Misheard words fixed: %lld";
+"改成…" = "Change to…";
+"改了 %lld 处听错的词，%lld 处等你确认" = "Misheard words fixed: %lld · %lld to confirm";
+"已收进人名和术语，稍后再看" = "Saved to Names and terms for later";
+"已改 %@ → %@，记进词表" = "%@ → %@ · Saved to Word list";
+"这场不再问 %@" = "Won't ask about %@ again in this meeting";
+"已改回 %@，这场不再改" = "Reverted to %@ for this meeting";
+"已改 %lld 处：%@ → %@，记进词表" = "Changed %lld: %@ → %@ · Saved to Word list";
+"已改 %lld 处：%@ → %@" = "Changed %lld: %@ → %@";
+"确认后整场一起改，以后也这样改" = "Applies to this meeting and future ones";
+"稍后再看" = "Decide later";
+"等你确认，还没改" = "Waiting for you, not changed yet";
+"听成 %@ · 改了 %lld 处" = "Heard as %@ · %lld fixed";
+"听成 %@" = "Heard as %@";
+"改这句…" = "Edit line…";
+"已删除" = "Deleted";
+"点一下改写法" = "Click to change the spelling";
 "加一个容易听错的词" = "Add misheard form";
 "“%@”已经记在 %@ 下" = "“%@” already belongs to %@";
 "改给 %@" = "Move to %@";
 "两个都留" = "Keep both";
 "删掉这个听错的词" = "Remove this misheard form";
-"粘贴导入" = "Paste to import";
-"一行一个。常被听错的词，写在 = 后面" = "One per line. Put common mishearings after =";
 "新增 %lld · 补充听成 %lld · 跳过 %lld" = "%lld new · %lld updated · %lld skipped";
-"第 %@ 行没加进去：超过 40 个字" = "Line %@ not added: over 40 characters";
 "导入 %lld 个" = "Import %lld";
+/* Notes: a to-do's owner after it */
+"待办的负责人 %@" = " (%@)";
 
-/* AIServicePage */
-"地址要用 https；这台手机和局域网里的服务可以用 http。" = "The address must use https; services on this phone or your local network can use http.";
-"Key（局域网里的服务可以不填）" = "Key (optional for a service on your local network)";
-"%@ 的 key" = "%@ key";
-"不用 key" = "No key needed";
+/* Share a meeting as a link (ShareViews, ShareProjection) */
+"分享者" = "Sharer";
+"分享这场会议" = "Share this meeting";
+"有效期" = "Expires after";
+"显示说话人名字" = "Show speaker names";
+"用密码保护" = "Protect with a password";
+"预览卡显示摘要" = "Show the summary in link previews";
+"内容将上传至 cicada.indaloop.app，拿到链接的人都能看。" = "It will be uploaded to cicada.indaloop.app. Anyone with the link can read it.";
+"内容" = "Content";
+"只分享纪要" = "Notes only";
+"纪要和双语全文" = "Notes and full bilingual transcript";
+"7 天" = "7 days";
+"30 天" = "30 days";
+"1 年" = "1 year";
+"换一个" = "New one";
+"生成链接" = "Create link";
+"分享得太频繁了，请稍后再试。" = "Too many shares just now. Try again later.";
+"敏感内容检查暂时不可用，没有检查就不会分享。请稍后再试。" = "The check for sensitive content is unavailable right now, and nothing is shared unchecked. Try again later.";
+"分享功能暂时关闭了。" = "Sharing is turned off for now.";
+"请先更新知了。" = "Update Cicada first.";
+"这场会议太长，可以只分享纪要。" = "This meeting is too long. You can share just the notes.";
+"连不上 cicada.indaloop.app，请检查网络。" = "Can't reach cicada.indaloop.app. Check your connection.";
+"服务器出了问题，请稍后再试。" = "Something went wrong on the server. Try again later.";
+"正在检查有没有敏感内容…" = "Checking for sensitive content…";
+"链接尚未生成。请先核对以下内容：" = "No link yet. Check these first:";
+"去掉后再检查一次；你的记录不会改动。" = "They'll be left out and checked again. Your record stays as it is.";
+"检测到潜在敏感内容" = "Possibly sensitive content found";
+"返回修改" = "Go back";
+"去掉这些内容后分享" = "Leave these out and share";
+"密码或密钥" = "Password or key";
+"未公开的公司信息" = "Unpublished company information";
+"不宜跨境传输的信息" = "Information not to send across borders";
+"个人身份信息" = "Personal identity data";
+"违法或危险内容" = "Illegal or dangerous content";
+"链接已复制" = "Link copied";
+"已分享" = "Shared";
+"复制链接" = "Copy link";
+"复制密码" = "Copy password";
+"%lld 天后失效" = "Expires in %lld days";
+"打开 %lld 次" = "Opened %lld times";
+"取消后链接立即失效" = "The link stops working right away";
+"已查看过的人可能留有副本。" = "People who already opened it may have kept a copy.";
+"暂不取消" = "Keep it";
+"取消分享" = "Stop sharing";
+"在浏览器中打开" = "Open in browser";
+"没有分享出去" = "Not shared";
+"分享…" = "Share…";
+"去掉这些内容后就没有可分享的了。" = "Nothing would be left to share without these.";
+"这场会议没有可分享的内容。" = "This meeting has nothing to share.";
+"还有 %lld 处" = "And %lld more";
 
-/* CicadaApp */
-"已暂停，结束后接着听" = "Paused; resumes when it's over";
-"正在听外放…" = "Listening to the speaker…";
+/* Dock and one-click share copy */
+"更改" = "Change";
+"密码保护" = "Password";
+"无密码" = "No password";
+"1 年有效" = "Open 1 year";
+"%lld 天有效" = "Open %lld days";
+"显示名字" = "Names shown";
+"不显示名字" = "No names";
+"生成并复制" = "Create & Copy";
+"1 年内有效" = "valid for 1 year";
+"%lld 天内有效" = "valid for %lld days";
+"「%@」会议记录" = "Meeting record: %@";
+"链接和密码已复制" = "Link and password copied";
+"只复制链接" = "Copy link only";
+"只复制密码" = "Copy password only";
+"密码：%@（%@）" = "Password: %1$@ (%2$@)";
+"在 Dock 中显示" = "Show in Dock";
+"关掉后只在菜单栏，打开窗口时才出现" = "Off: menu bar only, in the Dock just while a window is open";
+"密码：%@" = "Password: %@";
+"复制" = "Copy";
 
-/* Export */
-"存成文件" = "Save as a file";
-"分享和导出" = "Share and export";
-"分享" = "Share";
-"SRT 字幕" = "SRT Subtitles";
-"文字记录和纪要" = "Transcript and notes";
-"直接发给同事" = "Ready to send to colleagues";
-"配原声或视频" = "For the recording or video";
+/* Mic button: the chevron that picks the room's microphone */
+"选择麦克风" = "Choose microphone";
+"会议室用哪个麦克风" = "Microphone for the room";
+"%@（只听得到戴的人）" = "%@ (hears only the wearer)";
 
-/* FaceToFace */
-"请在设置里允许知了使用麦克风" = "Allow Cicada to use the microphone in Settings";
-"没听清，按住再说一次" = "Didn't catch that. Hold and say it again";
-"连不上翻译，填 Ling key 后不用代理也能用" = "Can't reach translation. With a Ling key it works without a proxy";
-"网络连不上，连上后再说一次" = "No connection. Say it again once you're online";
-"没翻译出来，再说一次" = "Couldn't translate that. Say it again";
-
-/* FaceView */
-"不用按键 · 说完停一下就翻译，念完轮到对方" = "Hands-free · pause to translate; then it's their turn";
-"我说和对方说" = "My language and theirs";
-"正在听你说" = "Listening to you";
-"请说…" = "Speak now…";
-"正在念给对方" = "Reading it out";
-"按住下面的按钮说话" = "Hold the button below and speak";
-"松开就念给对方" = "Let go to read it out";
-"对方在说话" = "They're speaking";
-"在听你说 · 停一下就翻译" = "Listening · pause and it translates";
-"轮到你时点这里" = "Tap here when it's your turn";
-"面对面同声传译" = "Face-to-Face Interpreting";
-"面对面" = "Face to Face";
-"手机念给对方听" = "The phone reads it aloud";
-
-/* FixViews */
-"最多 %lld 个，满了优先用最近的。只存在这台设备上" = "Up to %lld, recent ones first. Stored only on this device";
-
-/* FolderPage */
-"在“文件”里选一次文件夹：iCloud 云盘、Obsidian 库，或其他支持“文件”的 app。" = "Pick a folder once in Files: iCloud Drive, an Obsidian vault, or any app that works with Files.";
-"换个文件夹后自动补存" = "Pick another folder and the missed ones are saved";
-
-/* Importing */
-"只能导入录音或带声音的视频" = "Only recordings or videos with sound can be imported";
-"正在导入" = "Importing";
-"导入录音或视频" = "Import a Recording or Video";
-"从文件导入" = "Import from Files";
-"从相册导入视频" = "Import Video from Photos";
-"这个视频读不出来" = "This video can't be read";
-"切到别的 app 也会继续" = "Keeps going in other apps";
-"还有 %lld 个文件在排队" = "%lld more files waiting";
-"连不上翻译，%lld 句等连上后再翻" = "Can't reach translation · %lld lines wait for the connection";
-"停止" = "Stop";
-
-/* Intents */
-"用麦克风听会议室，出实时双语字幕和纪要" = "Listen to the room with the microphone for live bilingual subtitles and notes";
-"结束并出纪要" = "End and Make Notes";
-"结束正在听的会议，有 key 时整理纪要" = "Ends the meeting being listened to and writes its notes when there is a key";
-"暂停或继续听" = "Pause or Resume Listening";
-
-/* LiveViews */
+/* iOS: 声音来源, interruptions, picture-in-picture subtitles */
+"声音来源" = "Audio source";
+"手机外放" = "Phone speaker";
+"外放" = "Speaker";
 "外放 · %@" = "Speaker · %@";
-"会议室 · %@" = "Room · %@";
-"正在听 · %@" = "Listening · %@";
-"对方说和翻译成" = "They speak, and translate into";
 "别戴耳机，字幕会浮在小窗里" = "No headphones; subtitles float in a small window";
 "听不到其他 app 的声音，线上会议请用电脑版" = "Can't hear other apps; use a computer for online meetings";
-"手机外放" = "Phone speaker";
-"声音来源" = "Audio source";
-"外放" = "Speaker";
-"%lld 人在说" = "%lld people talking";
-"纪要 · %lld 条新" = "Notes · %lld new";
-"点开看字幕" = "Tap for subtitles";
-"刚才" = "Just now";
-"开始说话后，字幕会出现在这里" = "Subtitles show up here once people start talking";
-
-/* NotesEdit */
-"改这一条" = "Edit this";
-"已复制纪要，贴进飞书、钉钉、Notion 就是排好的" = "Notes copied. Paste into Feishu, DingTalk or Notion and they keep their formatting";
-
-/* PeoplePage */
-"声纹只保存在这台手机；可以写备注，也可以删除。" = "Voiceprints stay only on this phone. Add notes or delete them here.";
-
-/* PiPSubtitles */
-"知了 · 正在听" = "Cicada · Listening";
-
-/* RecordView */
-"只看 %@ · %lld 段 · 再点一下取消" = "Only %@ · %lld turns · tap again to clear";
-"只看这个人；按住可改名字，或和别人合并" = "Shows only this person; press and hold to rename or merge";
-"改名字" = "Rename";
-"请先确认对方知道。声纹只保存在这台手机，用于以后会议认出这个人，可随时在人员库里删除。" = "Make sure they know first. The voiceprint stays only on this phone, is used to recognize this person in later meetings, and can be deleted from People anytime.";
-"播放进度" = "Playback position";
-
-/* RecordsView */
-"%lld 人" = "%lld people";
-
-/* RoomListen */
-"正在准备…" = "Getting ready…";
+"已暂停，结束后接着听" = "Paused; resumes when it's over";
 "继续听" = "Listening again";
+"正在听外放…" = "Listening to the speaker…";
+"知了 · 正在听" = "Cicada · Listening";
 "没听到声音，请拔掉耳机或调大音量" = "No sound; unplug headphones or turn it up";
-"识别中断了，请重新开始听" = "Recognition stopped. Start listening again";
 
-/* RootView */
-"下一版就能用" = "Coming in the next version";
+/* FolderExport */
+"会后存一份" = "After the meeting";
+"纪要没存到文件夹" = "Notes weren't saved to the folder";
+"知了没有权限写入 %@。点按去设置" = "Cicada isn't allowed to write to %@. Click to open Settings";
+"上次存于 %@ · %@" = "Last saved %@ · %@";
+"存到文件夹" = "Save to folder";
+"纪要和文字记录存成 Markdown；文件夹同步到哪，内容就到哪" = "Notes and transcript as Markdown; wherever the folder syncs, they go too";
+"位置" = "Location";
+"以前的会议" = "Earlier meetings";
+"还有 %lld 场没存" = "%lld not saved yet";
+"正在确认能写入 %@…" = "Checking Cicada can write to %@…";
+"Obsidian 库" = "Obsidian vault";
+"更改…" = "Change…";
+"也存一份" = "Save them too";
+"其他文件夹…" = "Another folder…";
+"去系统设置" = "Open System Settings";
+"没有权限写入 %@" = "Not allowed to write to %@";
+"找不到 %@" = "Can't find %@";
+"接上或换个文件夹后自动补存" = "Saves once it's back, or pick another folder";
+"没存上" = "Not saved";
+"%lld 场会议没存上，允许后自动补存" = "%lld meetings not saved; they save once allowed";
+"在系统设置里允许知了，或换个文件夹" = "Allow Cicada in System Settings, or pick another folder";
+"Obsidian 库「%@」" = "Obsidian vault “%@”";
+"在库里新建 Cicada 文件夹" = "A new Cicada folder inside it";
+"存到哪里" = "Save where";
+"macOS 可能会问一次能不能访问这个位置" = "macOS may ask once whether Cicada can use this location";
+"存到这里" = "Save here";
+"会后把纪要和文字记录存成 Markdown 到这里" = "After each meeting, notes and transcript are saved here as Markdown";
+"已存到 %@ ·" = "Saved to %@ ·";
+"没存到文件夹 ·" = "Not saved to the folder ·";
+"整理好后存到 %@" = "Saves to %@ once the notes are ready";
+"在访达中显示" = "Show in Finder";
 
-/* SettingsView */
-"快速开始" = "Quick Start";
-"只存在这台手机上，会议记录里能回放原声" = "Kept on this phone only. Play it back in the record.";
-"我的语言" = "Mine";
-"念给对方的声音" = "Voice for the Other Person";
-"操作按钮、控制中心和 Siri" = "Action Button, Control Center and Siri";
-"手机自带" = "Built-in";
-"在 Ling 开放平台点“创建令牌”，复制以 sk- 开头的那串。" = "On the Ling platform, click “Create token” and copy the string that starts with sk-.";
-"打开 Ling 开放平台 ↗" = "Open the Ling platform ↗";
-"Ling 提示此令牌无效，请检查是否复制完整，或重新创建一个" = "Ling says this token is invalid. Check that you copied all of it, or create a new one";
-"不用先打开 app 就开始听，再按一次结束" = "Start listening without opening the app; press again to end";
-"都按上次的语言听" = "Each uses the last languages you listened in";
-"操作按钮" = "Action Button";
-"控制中心和锁屏" = "Control Center and Lock Screen";
-"按一下开始听" = "Press Once to Listen";
-"iPhone 设置 › 操作按钮 › 快捷指令 › %@“开始听”" = "iPhone Settings › Action Button › Shortcut › %@ “Start Listening”";
-"打开 iPhone 设置" = "Open iPhone Settings";
-"“开始听”按钮" = "“Start Listening” Button";
-"下拉控制中心，点左上角的 + 添加" = "Pull down Control Center and tap + at the top left to add it";
-"“嘿 Siri，用%@开始听”" = "“Hey Siri, start listening with %@”";
-"“嘿 Siri，%@结束”" = "“Hey Siri, stop %@”";
+/* Voiceprint memory */
+"还没有记住的人" = "No voices saved yet";
+"在会议里点一个说话人，选“记住这个声音”，下次就会自动认出。" = "In a meeting, open a speaker and choose Remember this voice; next time they will be recognized.";
+"名字" = "Name";
+"%lld 段样本 · 最近 %@" = "%lld samples · last seen %@";
+"改名" = "Rename";
+"共 %lld 个人" = "%lld saved";
+"全部删除" = "Delete all";
+"删除“%@”的声纹？" = "Delete the voiceprint for “%@”?";
+"之后的会议不会再自动认出这个人；已经生成的记录保持原样。" = "Future meetings won't recognize this person automatically. Existing records stay unchanged.";
+"删除全部声纹？" = "Delete all voiceprints?";
+"之后所有会议都不会再自动认出人；已有记录保持原样。" = "All future meetings will stop recognizing people automatically. Existing records stay unchanged.";
+"还没在新会议里出现" = "Not seen in a new meeting yet";
+"记住说话人" = "Remember speakers";
+"按本机声纹认出以前见过的人；不会上传声音" = "Recognizes people by voice, on this Mac only";
+"管理" = "Manage";
+"声纹库：可能是 %@（%lld%%）" = "Voice library: possibly %@ (%lld%%)";
+"声音像，但还不够确定。确认后，下次会议会直接认出。" = "It sounds similar, but isn't certain yet. Confirming makes the next meeting recognize them.";
+"是 TA" = "Yes, that's them";
+"不是" = "No";
+"声纹库：%@" = "Voice library: %@";
+"这次会议按这个声纹标的。认错了可以只断开本次，不会删掉声纹。" = "This meeting was labelled with this voiceprint. If it's wrong, disconnect it for this meeting only; the profile stays.";
+"更新声纹" = "Update voiceprint";
+"记住这个声音" = "Remember this voice";
+"正在记住…" = "Remembering…";
+"下次会议自动认出" = "Recognized automatically next time";
+"需要 3 句以上发言；声纹只保存在这台 Mac" = "Needs at least 3 sentences; the voiceprint stays on this Mac";
+"先给这个人起个名字" = "Name this person first";
+"在“是谁”里输入名字后，再记住这个声音。" = "Type a name under Who, then remember this voice.";
+"没有可用的录音" = "No usable recording";
+"打开“保存会议录音”，或用导入的录音文件建立声纹。" = "Turn on Save meeting audio, or use an imported recording to create a voiceprint.";
+"记住“%@”的声音？" = "Remember the voice of “%@”?";
+"记住" = "Remember";
+"不用" = "Not now";
+"这个声音还不够清楚" = "This voice isn't clear enough";
+"换一段更长、更安静的发言再试。" = "Try a longer, quieter stretch of speech.";
+"没记住这个声音" = "Couldn't remember this voice";
+"这场会议没有可用的录音，先打开保存会议录音再试" = "This meeting has no usable recording. Turn on Save meeting audio first.";
+"这个人的发言太少，至少要有 3 句、6 秒左右的声音" = "This person has too little speech. At least 3 sentences and about 6 seconds are needed.";
+"声纹模型加载失败，稍后再试" = "Couldn't load the voiceprint model. Try again later.";
+"已认出 %@" = "Recognized %@";
+"这次不再按声纹认人" = "Stop recognizing by voice for this meeting";
+"知道了" = "OK";
 
-/* ShareCard */
-"分享链接" = "Share link";
-"生成链接" = "Create link";
-"复制链接" = "Copy link";
+/* Microphone on start */
+"开始听时打开麦克风" = "Open the microphone when listening starts";
+"关掉后只听电脑声音；开会时再手动打开" = "Off: only the Mac's audio; open it by hand when a meeting starts";
 
-/* VoicesPage */
-"Ling 不可用时自动换成手机的声音" = "Falls back to the phone's voice when Ling is unavailable";
-"听起来不像或有杂音？换个安静的地方重录一次。录音只存在这台手机上，可随时删除。" = "Doesn't sound like you, or noisy? Record again somewhere quiet. The recording stays on this phone and can be deleted anytime.";
+/* Retranscribe help */
+"用保存的录音重新识别，替换现在的文字记录和纪要；旧记录会先备份" = "Recognize the saved recording again and replace the transcript and notes; the old record is backed up first";
 
-/* Welcome */
+/* Speaker on every line */
+"每句都显示说话人" = "Speaker on every line";
+
+/* Speaker on every line */
+"连续同一个人说话时也重复标出，不再只在换人时标" = "Repeat the tag on every line, not only when the speaker changes";
+"这个人是谁？" = "Who is this?";
+"写上名字后，这场记录会按这个名字显示。要下次自动认出，再点“记住这个声音”。" = "This meeting will show this name. To recognize them next time, also choose “Remember this voice”.";
+"请先确认对方知道。声纹只保存在这台 Mac，用于以后会议认出这个人，可随时在人员库里删除。" = "Make sure they know first. The voiceprint stays only on this Mac, is used to recognize this person in later meetings, and can be deleted from People anytime.";
+"人员库" = "People";
+"%lld 个人 · 声纹和备注" = "%lld saved · voiceprints and notes";
+"声纹只保存在这台 Mac；可以写备注，也可以删除。" = "Voiceprints stay only on this Mac. Add notes or delete them here.";
+"资料" = "Details";
+"人员资料" = "Person";
+"备注（公司、职位、下次要记住的事）" = "Notes (company, role, what to remember)";
+"标记这个人叫什么" = "Name this person";
+"标记人名…" = "Name…";
+"记住这个声音…" = "Remember This Voice…";
+
+/* iOS: first launch and import */
 "第 %lld 步，共 3 步" = "Step %lld of 3";
 "听会议室" = "Listen to the Room";
 "用麦克风听，实时双语字幕和纪要" = "Listens with the microphone: live bilingual subtitles and notes";
@@ -1705,6 +1579,162 @@
 "没有 key？去 Ling 拿一个" = "No key? Get one from Ling";
 "开始用知了" = "Start Using Cicada";
 "以后再填" = "Later";
+"正在导入" = "Importing";
+"只能导入录音或带声音的视频" = "Only recordings or videos with sound can be imported";
+"从文件导入" = "Import from Files";
+"从相册导入视频" = "Import Video from Photos";
+"这个视频读不出来" = "This video can't be read";
+"切到别的 app 也会继续" = "Keeps going in other apps";
+"还有 %lld 个文件在排队" = "%lld more files waiting";
+"停止" = "Stop";
 
-/* Only the ports: Android */
-"复制为 Markdown" = "Copy as Markdown";
+/* iOS: export */
+"分享" = "Share";
+"SRT 字幕" = "SRT Subtitles";
+"文字记录和纪要" = "Transcript and notes";
+"直接发给同事" = "Ready to send to colleagues";
+"配原声或视频" = "For the recording or video";
+
+/* iOS: face to face */
+"面对面" = "Face to Face";
+"面对面同声传译" = "Face-to-Face Interpreting";
+"我说和对方说" = "My language and theirs";
+"正在听你说" = "Listening to you";
+"没听清，按住再说一次" = "Didn't catch that. Hold and say it again";
+"没翻译出来，再说一次" = "Couldn't translate that. Say it again";
+"请说…" = "Speak now…";
+"正在念给对方" = "Reading it out";
+"按住下面的按钮说话" = "Hold the button below and speak";
+"松开就念给对方" = "Let go to read it out";
+"对方在说话" = "They're speaking";
+
+/* iOS: quick start, Live Activity buttons, settings */
+"用麦克风听会议室，出实时双语字幕和纪要" = "Listen to the room with the microphone for live bilingual subtitles and notes";
+"结束并出纪要" = "End and Make Notes";
+"结束正在听的会议，有 key 时整理纪要" = "Ends the meeting being listened to and writes its notes when there is a key";
+"暂停或继续听" = "Pause or Resume Listening";
+"快速开始" = "Quick Start";
+"念给对方的声音" = "Voice for the Other Person";
+"手机自带" = "Built-in";
+"操作按钮、控制中心和 Siri" = "Action Button, Control Center and Siri";
+"不用先打开 app 就开始听，再按一次结束" = "Start listening without opening the app; press again to end";
+"都按上次的语言听" = "Each uses the last languages you listened in";
+"操作按钮" = "Action Button";
+"控制中心和锁屏" = "Control Center and Lock Screen";
+"按一下开始听" = "Press Once to Listen";
+"iPhone 设置 › 操作按钮 › 快捷指令 › %@“开始听”" = "iPhone Settings › Action Button › Shortcut › %@ “Start Listening”";
+"打开 iPhone 设置" = "Open iPhone Settings";
+"“开始听”按钮" = "“Start Listening” Button";
+"下拉控制中心，点左上角的 + 添加" = "Pull down Control Center and tap + at the top left to add it";
+"“嘿 Siri，用%@开始听”" = "“Hey Siri, start listening with %@”";
+"“嘿 Siri，%@结束”" = "“Hey Siri, stop %@”";
+
+/* iOS: translation can't be reached */
+"连不上翻译，%lld 句等连上后再翻" = "Can't reach translation · %lld lines wait for the connection";
+"连不上翻译，填 Ling key 后不用代理也能用" = "Can't reach translation. With a Ling key it works without a proxy";
+"网络连不上，连上后再说一次" = "No connection. Say it again once you're online";
+
+/* iOS: face to face row, notes first, share link, voices, settings */
+"存成文件" = "Save as a file";
+"分享和导出" = "Share and export";
+"手机念给对方听" = "The phone reads it aloud";
+"点开看字幕" = "Tap for subtitles";
+"刚才" = "Just now";
+"只存在这台手机上，会议记录里能回放原声" = "Kept on this phone only. Play it back in the record.";
+"我的语言" = "Mine";
+"分享链接" = "Share link";
+"Ling 不可用时自动换成手机的声音" = "Falls back to the phone's voice when Ling is unavailable";
+"听起来不像或有杂音？换个安静的地方重录一次。录音只存在这台手机上，可随时删除。" = "Doesn't sound like you, or noisy? Record again somewhere quiet. The recording stays on this phone and can be deleted anytime.";
+
+/* iOS: AI services, save to folder, notes copy and edit, remembered people, hands-free */
+"地址要用 https；这台手机和局域网里的服务可以用 http。" = "The address must use https; services on this phone or your local network can use http.";
+"不用 key" = "No key needed";
+"%@ 的 key" = "%@ key";
+"Key（局域网里的服务可以不填）" = "Key (optional for a service on your local network)";
+"轮到你时点这里" = "Tap here when it's your turn";
+"在听你说 · 停一下就翻译" = "Listening · pause and it translates";
+"不用按键 · 说完停一下就翻译，念完轮到对方" = "Hands-free · pause to translate; then it's their turn";
+"换个文件夹后自动补存" = "Pick another folder and the missed ones are saved";
+"在“文件”里选一次文件夹：iCloud 云盘、Obsidian 库，或其他支持“文件”的 app。" = "Pick a folder once in Files: iCloud Drive, an Obsidian vault, or any app that works with Files.";
+"改这一条" = "Edit this";
+"已复制纪要，贴进飞书、钉钉、Notion 就是排好的" = "Notes copied. Paste into Feishu, DingTalk or Notion and they keep their formatting";
+"声纹只保存在这台手机；可以写备注，也可以删除。" = "Voiceprints stay only on this phone. Add notes or delete them here.";
+"请先确认对方知道。声纹只保存在这台手机，用于以后会议认出这个人，可随时在人员库里删除。" = "Make sure they know first. The voiceprint stays only on this phone, is used to recognize this person in later meetings, and can be deleted from People anytime.";
+
+/* iOS: playback */
+"播放进度" = "Playback position";
+"本场 %lld / %lld" = "This meeting %lld / %lld";
+
+/* iOS: phone's sound */
+"正在听手机里的声音…" = "Listening to the phone's sound…";
+"手机里的声音" = "Phone's sound";
+"手机里的声音 · %@" = "Phone's sound · %@";
+"X Space、播客、视频 · 听不到你自己说的话" = "X Spaces, podcasts, videos · Not your own voice";
+"别的 app 里的声音，选“手机里的声音”" = "For sound from other apps, pick Phone's sound";
+"别的 app 在用麦克风" = "Another app is using the mic";
+"可以改听手机放出来的声音，接着出字幕。" = "Listen to what the phone plays instead, and subtitles carry on.";
+"比如 X Space、电话" = "Like an X Space or a call";
+"改听手机里的声音" = "Listen to the phone's sound";
+"等它结束再听" = "Wait until it's done";
+"听不到你自己说的话" = "Your own voice isn't included";
+"点“开始直播”后开始听" = "Tap Start Broadcast to begin";
+"顶部亮红色就是在听" = "Red at the top means it's listening";
+"打开直播" = "Open broadcast";
+"没录到声音" = "No sound coming through";
+"有些通话 app 不让别人录它的声音" = "Some call apps block recording their sound";
+"换一台手机或电脑放在旁边，用“会议室”听。" = "Put another phone or computer nearby and listen with Room.";
+"接着等" = "Keep waiting";
+"听不到你自己说的话 · 顶部红色结束后消失" = "Your own voice isn't included · The red at the top goes when it ends";
+"先在知了里点开始听" = "Start listening in Cicada first";
+"知了已结束收听" = "Cicada stopped listening";
+
+/* Cicada MOD */
+"快、够用" = "Fast, good enough";
+"效果最好" = "Best quality";
+"稳定、省" = "Steady, cheaper";
+"语音识别校对" = "Speech proofreading";
+"会议的声音会发给 %@ 识别；连不上时用本机" = "Meeting audio goes to %@; falls back to this Mac if unreachable";
+"云端校对" = "Cloud proofread";
+"整句再请云端识别一遍，记录更准" = "Each sentence is re-recognized in the cloud for a more accurate record";
+"语音识别模型" = "Recognition model";
+"把会议声音转成文字" = "Turns meeting audio into text";
+"按 Step Plan 套餐额度计费。会议的声音和文字会发给 StepFun；录音和文字记录只存在这台 Mac 上。" = "Uses your Step Plan quota. Meeting audio and text go to StepFun; recordings and transcripts stay on this Mac.";
+"按 Step Plan 套餐额度计费。发出去的只有文字，语音识别留在本机。" = "Uses your Step Plan quota. Only text leaves this Mac; speech recognition stays on device.";
+"每句说完后用云端模型再识别一遍并重译，实时字幕仍走本机" = "Re-recognizes and retranslates each finished sentence in the cloud; live subtitles stay on device";
+"实时字幕走本机，每句说完用 %@（%@）校对记录；共用上方 key" = "Live subtitles stay on device; each finished sentence is proofread with %@ (%@) using the key above";
+"去小米 MiMo 开放平台领 key ↗" = "Get a key from the Xiaomi MiMo platform ↗";
+"接口地址" = "Endpoint";
+"只发句子的录音（小米 MiMo 约 ¥0.5/小时）。key 只存在这台 Mac 上。" = "Only sentence audio is sent (Xiaomi MiMo ≈ ¥0.5/hour). The key stays on this Mac.";
+"删除这场会议的录音？" = "Delete this meeting's recording?";
+"可释放 %@。文字记录和纪要都会保留；删除后不能再云端校对，录音也找不回来。" = "Frees %@. The transcript and notes stay; after deletion cloud proofreading is no longer possible and the recording can't be recovered.";
+"删除录音" = "Delete recording";
+"重新整理纪要？" = "Regenerate the notes?";
+"这场纪要手工修改过，重新整理会用当前文字记录生成的内容覆盖你的修改。" = "These notes were edited by hand; regenerating from the current transcript will overwrite your edits.";
+"重新整理" = "Regenerate";
+"自动翻译" = "Auto translate";
+"关闭后会议和转写都不翻译，只保留原文，节省 token" = "When off, live meetings and transcriptions keep original text only to save tokens";
+"存储空间" = "Storage";
+"文字记录和纪要只占很少空间，大头是录音" = "Transcripts and notes take little space; recordings are the bulk";
+"共 %@，其中录音 %@" = "%@ in total, %@ of it recordings";
+"%@，其中录音 %@" = "%@, of which %@ recordings";
+"云端校对中" = "Cloud proofreading";
+"无录音" = "No recording";
+"线上会议" = "Online meeting";
+"收录 Mac 播放的声音" = "Capture what the Mac plays";
+"现场会议" = "In-person meeting";
+"用麦克风收录房间里的说话声" = "Use the microphone for the voices in the room";
+"导入会议录音" = "Import a meeting recording";
+"把录好的音频文件变成一场会议记录" = "Turn a recorded audio file into a meeting record";
+"云端校对（保留时间轴与说话人）" = "Cloud proofread (keep timestamps & speakers)";
+"用本机引擎重转" = "Re-transcribe on this Mac";
+"用云端 ASR 引擎重转" = "Re-transcribe with cloud ASR";
+"删除录音文件，文字记录和纪要保留" = "Delete the recording file; the transcript and notes stay";
+"选择目标语言，为这场文字记录生成或更新译文" = "Pick a target language to translate or re-translate this transcript";
+"用同声传译选定的声音（含克隆声音）朗读当前显示的原文或译文" = "Read the shown original or translation aloud using the selected interpreting voice (including your cloned voice)";
+"用当前文字记录重新生成纪要" = "Regenerate the notes from the current transcript";
+"用保存的录音重新识别或云端校对；整场重转会先备份旧记录" = "Re-transcribe or proofread from the saved recording; full re-transcribe backs up the current transcript first";
+"云端校对中 %lld/%lld" = "Cloud proofreading %lld/%lld";
+"翻译中 %lld/%lld" = "Translating %lld/%lld";
+"停止朗读" = "Stop";
+"朗读" = "Read aloud";
+"从这句开始朗读" = "Read aloud from here";

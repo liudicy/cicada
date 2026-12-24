@@ -13,13 +13,13 @@
   "download_free": "無料ダウンロード",
   "suggest_label": "言語の提案",
   "suggest_close": "閉じる",
-  "home_title": "Cicada：あらゆる会議・配信のリアルタイム字幕、同時通訳、議事メモ | Mac・Windows・Linux・Android 用・無料",
-  "home_desc": "Cicada はパソコンやスマートフォンで再生中の音声を直接聞き取り、翻訳字幕、同時通訳、AI 議事メモを届けます。Zoom、Teams、Google Meet、X スペース、YouTube ライブ、Discord で使え、会議にボットは入りません。Mac・Windows・Linux・Android に対応、無料・オープンソース。Apple シリコンの Mac は端末内で認識し、音声が外に出ません。",
+  "home_title": "Cicada：あらゆる会議・配信のリアルタイム字幕、同時通訳、議事メモ | Mac・Windows・Linux・Android・iPhone 用・無料",
+  "home_desc": "Cicada はパソコンやスマートフォンで再生中の音声を直接聞き取り、翻訳字幕、同時通訳、AI 議事メモを届けます。Zoom、Teams、Google Meet、X スペース、YouTube ライブ、Discord で使え、会議にボットは入りません。Mac・Windows・Linux・Android・iPhone に対応、無料・オープンソース。Apple シリコンの Mac と iPhone は端末内で認識し、音声が外に出ません。",
   "og_title": "Cicada：どんな会議も配信も、言葉の壁なく",
-  "og_desc": "Mac・Windows・Linux・Android で使えるリアルタイム字幕、同時通訳、AI 議事メモ。聞き取れて、話せて、残せる。",
-  "ld_desc": "Mac・Windows・Linux・Android で使える翻訳字幕、同時通訳、AI 議事メモ。あらゆる会議と配信で。",
+  "og_desc": "Mac・Windows・Linux・Android・iPhone で使えるリアルタイム字幕、同時通訳、AI 議事メモ。聞き取れて、話せて、残せる。",
+  "ld_desc": "Mac・Windows・Linux・Android・iPhone で使える翻訳字幕、同時通訳、AI 議事メモ。あらゆる会議と配信で。",
   "feed_title": "Cicada 更新履歴",
-  "pill": "無料・オープンソース · Mac · Windows · Linux · Android",
+  "pill": "無料・オープンソース · Mac · Windows · Linux · Android · iPhone",
   "kicker": "Cicada が、あなたの代わりに聞き、話し、記録する",
   "slogan": "どんな会議も、どんな配信も、<br>言葉の壁なく。",
   "sub": "聞き取り、話し、記録する。",
@@ -30,8 +30,8 @@
   "version": "バージョン",
   "whats_new": "更新内容",
   "how_to_start": "3 ステップではじめる",
-  "send_head": "iPhone 版は準備中です",
-  "send_text": "いまは Mac・Windows・Linux のパソコンと Android スマートフォンで使えます。このページをパソコンに送れば、無料でダウンロードできます。",
+  "send_head": "パソコンで Cicada を使う",
+  "send_text": "パソコンでは会議アプリの音声を聞き取り、同時通訳もできます。このページをパソコンに送れば、無料でダウンロードできます。",
   "send_btn": "パソコンに送る",
   "send_copied": "リンクをコピーしました。パソコンで開いてください",
   "send_prompt": "このリンクをコピーして、パソコンで開いてください：",
@@ -143,7 +143,7 @@
   "latest_all": "すべての更新履歴 →",
   "upcoming": "近日公開",
   "cta_h": "次の会議では、Cicada があなたの代わりに<em>聞き</em>、<em>話し</em>、<em>記録</em>します。",
-  "cta_p": "相手が話せば母語の字幕が、あなたが話せば相手の言語の音声が届きます。会議は進行にあわせて議事メモになり、バイリンガルの記録が残ります。Mac・Windows・Linux・Android で使えます。",
+  "cta_p": "相手が話せば母語の字幕が、あなたが話せば相手の言語の音声が届きます。会議は進行にあわせて議事メモになり、バイリンガルの記録が残ります。Mac・Windows・Linux・Android・iPhone で使えます。",
   "start_title": "3 ステップで Cicada をはじめる | Mac・Windows・Linux・Android のダウンロード、AI サービス、初回ガイド",
   "start_desc": "プラットフォームを選び、Cicada をインストールして OpenRouter か Ling をつなぎ（Ling は毎月 ¥10 分の無料枠）、アプリのガイドに沿って進めるだけ。約 5 分です。",
   "start_h1": "3 ステップではじめる",
@@ -151,7 +151,7 @@
   "start_req": "macOS 14.4 以降の Mac が必要です（Apple シリコンまたは Intel）",
   "start_mac_q": "自分の Mac で使える？",
   "start_mob_h": "パソコンにインストールしてください",
-  "start_mob_p": "iPhone 版は準備中です。ダウンロードのリンクをパソコンに送りましょう。AI サービスのキーはいまスマートフォンで登録できます。",
+  "start_mob_p": "ダウンロードのリンクをパソコンに送りましょう。AI サービスのキーはいまスマートフォンで登録できます。",
   "s1_h": "ダウンロードしてインストール",
   "s1_p": "ダウンロードした DMG を開き、Cicada を「アプリケーション」にドラッグします。",
   "gate_h": "Apple の公証済み",
@@ -192,8 +192,8 @@
   "later2_p": "15 秒録音すれば、翻訳があなたの声で話されます。設定 › 同時通訳 で録音できます。",
   "more": "モデル、ショートカット、アンインストールなどの詳細は <a href=\"{{REPO}}/blob/main/README.md\">GitHub の README（英語）</a>をご覧ください。",
   "foot_slogan": "Cicada、セミのようによく聞き、よく話す。",
-  "foot_desc": "パソコンの音を聞き取り、あなたの代わりに話します。Mac・Windows・Linux・Android で使えるリアルタイム字幕、同時通訳、AI 議事メモ。無料・オープンソース。",
-  "foot_meta": "Mac · Windows · Linux · Android",
+  "foot_desc": "パソコンの音を聞き取り、あなたの代わりに話します。Mac・Windows・Linux・Android・iPhone で使えるリアルタイム字幕、同時通訳、AI 議事メモ。無料・オープンソース。",
+  "foot_meta": "Mac · Windows · Linux · Android · iPhone",
   "foot_label": "フッター",
   "f_product": "製品",
   "f_subtitles": "リアルタイム字幕",
@@ -233,26 +233,22 @@
   "road_h": "ロードマップ",
   "road_link": "ご要望をお聞かせください →",
   "road_sub": "優先順。予定は変わることがあります",
-  "road_next": "次 · Mac",
+  "road_next": "次",
   "road_later": "その先",
   "road_none": "予定なし",
   "road_tag": "対応 Mac を拡大",
   "road_items": [
     [
-      "自分の発言を記録",
-      "会議で直接話した内容も議事メモに"
-    ],
-    [
       "Windows の正式な署名",
       "初回起動時の「実行」が不要に"
     ],
     [
-      "声紋認識",
-      "よく会議をする人を次の会議でも認識。声紋は Mac にのみ保存"
+      "ほかのプラットフォームでも声紋認識",
+      "Windows・Linux・Android でも、よく会議をする人を次の会議で認識"
     ],
     [
       "キーなしでも議事メモ",
-      "ローカルモデルで作成。ほかの AI サービスも利用可能に"
+      "対応する Mac でローカルモデルが作成"
     ]
   ],
   "road_later_items": [
@@ -261,8 +257,8 @@
       "ブラウザから APK を入れる必要がなくなります"
     ],
     [
-      "iPhone 版",
-      "会議室の聞き取り、対面通訳、会議の記録"
+      "iPhone 版を App Store で配信",
+      "TestFlight を使わずにインストールできます"
     ]
   ],
   "road_none_items": [],
@@ -279,7 +275,7 @@
     ],
     [
       "Windows・Linux・スマートフォンでも使えますか？",
-      "Windows 10（2004）以降、Ubuntu 22.04 / 24.04 デスクトップ、Android 10 以降で使え、会議の記録は Mac と共通です。これらは相手の音声の認識も AI サービスに任せるため、Ling、OpenRouter、ZenMux、または自分のサービスへの接続が必須です。Windows と Linux は会議室も聞き取れます。Linux では議事メモのウィンドウが画面共有に映り、Android の同時通訳は対面でスピーカーから流すだけです。iPhone 版は準備中です。"
+      "Windows 10（2004）以降、Ubuntu 22.04 / 24.04 デスクトップ、Android 10 以降で使え、会議の記録は Mac と共通です。これらは相手の音声の認識も AI サービスに任せるため、Ling、OpenRouter、ZenMux、または自分のサービスへの接続が必須です。Windows と Linux は会議室も聞き取れます。Linux では議事メモのウィンドウが画面共有に映り、Android の同時通訳は対面でスピーカーから流すだけです。iPhone と iPad（iOS 26 以降）は TestFlight で公開ベータ版を使えます。端末内で認識するのでキーがなくても字幕が出ます。画面のブロードキャストで X スペースなどほかのアプリも聞けますが、エコーキャンセルを使う通話アプリは無音になります。"
     ],
     [
       "Teams、DingTalk、Google Meetには対応していますか？",
@@ -316,7 +312,7 @@
   ],
   "nav_download": "ダウンロード",
   "all_downloads": "すべてのダウンロード",
-  "also_on": "<a href=\"{{DOWNLOAD_PAGE}}#windows\">Windows</a> · <a href=\"{{DOWNLOAD_PAGE}}#linux\">Linux</a> · <a href=\"{{DOWNLOAD_PAGE}}#android\">Android</a> 版もあります · <a href=\"{{DOWNLOAD_PAGE}}\">すべてのダウンロード</a>",
+  "also_on": "<a href=\"{{DOWNLOAD_PAGE}}#windows\">Windows</a> · <a href=\"{{DOWNLOAD_PAGE}}#linux\">Linux</a> · <a href=\"{{DOWNLOAD_PAGE}}#android\">Android</a> · <a href=\"{{DOWNLOAD_PAGE}}#ios\">iPhone</a> 版もあります · <a href=\"{{DOWNLOAD_PAGE}}\">すべてのダウンロード</a>",
   "dl_windows": "Windows 版をダウンロード",
   "dl_linux": "Linux 版をダウンロード",
   "dl_android": "Android 版をダウンロード",
@@ -340,10 +336,10 @@
       "Android 10+"
     ]
   ],
-  "dlp_title": "Cicada をダウンロード | Mac・Windows・Linux・Android 用・無料",
-  "dlp_desc": "Mac・Windows・Linux・Android 版の Cicada。無料・オープンソースで、すべてのファイルに SHA-256 が付いています。",
+  "dlp_title": "Cicada をダウンロード | Mac・Windows・Linux・Android・iPhone 用・無料",
+  "dlp_desc": "Mac・Windows・Linux・Android・iPhone 版の Cicada。無料・オープンソースで、すべてのファイルに SHA-256 が付いています。",
   "dlp_h1": "Cicada をダウンロード",
-  "dlp_lead": "無料・オープンソース、GitHub Releases から配布しています。4 つのアプリは同じ会議記録の形式を使います。",
+  "dlp_lead": "無料・オープンソース、GitHub Releases から配布しています。5 つのアプリは同じ会議記録の形式を使います。",
   "dlp_yours": "お使いのシステム",
   "dlp_soon": "近日公開",
   "dlp_mac_sys": "macOS 14.4 以降 · Apple シリコンまたは Intel",
@@ -420,7 +416,7 @@
       "✓"
     ]
   ],
-  "dlp_more": "各ファイルの SHA-256 はリリースページの checksums.txt にあります。<a href=\"{{REPO}}/releases\">すべてのバージョン</a> · iPhone 版は準備中です。",
+  "dlp_more": "各ファイルの SHA-256 はリリースページの checksums.txt にあります。<a href=\"{{REPO}}/releases\">すべてのバージョン</a>",
   "start_tabs_label": "プラットフォームを選ぶ",
   "s2_badge_req": "必須 · 約 1 分",
   "s2_req_h": "このプラットフォームでは必須",
@@ -561,5 +557,51 @@
   "share_js_chapters_lines": "チャプターと発言",
   "share_js_show_src": "原文を表示",
   "share_js_expand_all": "すべての発言を開く",
-  "share_js_collapse_all": "すべて閉じる"
+  "share_js_collapse_all": "すべて閉じる",
+  "privacy_title": "プライバシーポリシー · Cicada",
+  "privacy_desc": "Cicada は個人情報を収集せず、会議の記録はあなたのデバイスにだけ保存されます。音声と文字がどのサービスを通るかをまとめています。",
+  "privacy_h1": "プライバシーポリシー",
+  "privacy_lead": "Cicada にはアカウントも、アクセス解析も、広告もありません。会議の記録はあなたのデバイスにだけ保存されます。",
+  "privacy_items": [
+    [
+      "音声",
+      "Apple シリコンの Mac、iPhone、iPad では、音声はデバイス上で文字になり、外に出ません。Intel Mac、Windows、Linux、Android、または設定で音声認識を AI サービスに任せた場合は、音声が短く区切られて選んだ AI サービスに送られます。同時通訳では、話すキーを押している間に話した文だけが AI サービスに送られ、翻訳されて読み上げられます。"
+    ],
+    [
+      "文字",
+      "認識した文字は字幕のために翻訳サービスに送られます。キーがなければ Google 翻訳、あれば選んだ AI サービス（Ling、OpenRouter、ZenMux、または自分のサービス）です。要約も選んだ AI サービスが作ります。各サービスは受け取った内容をそれぞれのプライバシーポリシーに従って扱います。"
+    ],
+    [
+      "会議の記録と録音",
+      "文字起こし、要約、録音はあなたのデバイスか、あなたが選んだフォルダにだけ保存されます。私たちが受け取ることも、見ることもできません。"
+    ],
+    [
+      "AI キー",
+      "入力したキーはデバイス上の Cicada だけが読めるファイルに保存され、その AI サービスを呼ぶためだけに使われます。私たちに送られることも、ログやエクスポートに書かれることもありません。"
+    ],
+    [
+      "スマホの音声（iPhone、iPad）",
+      "画面のブロードキャストでほかのアプリを聞くとき、Cicada の拡張機能はそのアプリが再生する音声を Cicada に渡すだけで、すべてスマホの中で完結します。画面の映像は保存も送信もされません。"
+    ],
+    [
+      "会議の共有",
+      "あなたが共有したときだけ、会議の内容が cicada.indaloop.app にアップロードされ、リンクが作られます。リンクの期限が切れるか、あなたがオフにすると内容は削除されます。悪用を防ぐため、アップロードされた内容は自動でチェックされます。"
+    ],
+    [
+      "アップデートの確認",
+      "Mac、Windows、Linux、Android 版は GitHub で新しいバージョンを確認します。"
+    ],
+    [
+      "お問い合わせ",
+      "hello@wqu.guru までメールでどうぞ。"
+    ]
+  ],
+  "privacy_updated": "2026 年 11 月 29 日更新",
+  "f_privacy": "プライバシー",
+  "dl_ios": "TestFlight でインストール",
+  "dlp_ios_sys": "iOS / iPadOS 26 以降",
+  "dlp_ios_btn": "TestFlight でインストール",
+  "dlp_ios_note": "公開ベータ版。スマホの中で認識するので、キーがなくても字幕が出ます。会議室のほか、画面のブロードキャストで X スペースなどほかのアプリも聞けます。",
+  "ios_head": "この iPhone で使えます",
+  "ios_text": "公開ベータ版：会議室を聞く、画面のブロードキャストで X スペースや動画を聞く、対面通訳、録音の取り込み。iOS 26 以降と Apple の TestFlight アプリが必要です。"
 }

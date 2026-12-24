@@ -2,7 +2,6 @@ import Foundation
 import Testing
 @testable import Cicada
 
-/// Live notes rewrite only their last topics, so a long meeting's reply stays small.
 @MainActor @Suite struct NotesTests {
     private func topic(_ start: Double, _ title: String, _ points: [String] = ["p"], _ times: [Double?]? = nil) -> NoteTopic {
         NoteTopic(start: start, title: title, summary: "s", points: points, fishbone: nil, pointTimes: times)
@@ -12,8 +11,16 @@ import Testing
         (0..<n).map { TranscriptLine(id: "l\($0)", t: Double($0 * 10), speaker: "them", src: "line \($0)", dst: nil, srcLang: "zh-CN", dstLang: "en") }
     }
 
-    /// A heard form only a fix wrote ("platform" for 平台) isn't one: it would teach the translator
-    /// and the next fix the same mistake.
+    @Test func failedLiveUpdatesWaitLongerEachTime() {
+        #expect((1...5).map { NotesEngine.retryAfter($0) } == [45, 90, 180, 360, 360])
+    }
+
+    @Test func liveUpdateSendsAtMostOneBatchOfNewLines() {
+        #expect(NotesEngine.liveEnd(covered: 0, count: 720) == 60)
+        #expect(NotesEngine.liveEnd(covered: 700, count: 720) == 720)
+        #expect(NotesEngine.liveEnd(covered: 900, count: 720) == 720)
+    }
+
     @Test func termsKeepOnlyFormsTheRecognizerWrote() {
         var l = TranscriptLine(id: "a", t: 0, speaker: "them", src: "我们 twoty 平台", dst: nil, srcLang: "zh-CN", dstLang: "en")
         l.fixes = [LineFix(from: "平台", to: "platform")]
@@ -21,10 +28,7 @@ import Testing
         #expect(NotesEngine.heardAsSaid(terms, lines: [l]).first?.heard == ["Twoty"])
     }
 
-    /// A rewritten topic cites only its newest lines; its points keep when they were first said,
-    /// and the topic starts no later than they do (a 35-minute replay showed 17:20 for points at 12:50).
     @Test func fishboneBranchTimeComesFromItsLines() {
-        // The model's own "t" came back past the meeting's end (12300 s in a 9000 s meeting).
         let raw = #"{"topics":[{"title":"预算","evidence":["L1"],"points":[],"fishbone":{"question":"q","branches":[{"label":"a","t":12300,"evidence":["L2"]},{"label":"b","t":40}]}}]}"#
         let n = NotesEngine.parse(raw, times: [100, 200, 300], startedAt: 0)!
         #expect(n.topics[0].fishbone?.branches.map(\.t) == [200, 40])
@@ -42,14 +46,12 @@ import Testing
 
     @Test func keepsFrozenTopicsAndTakesTheReplysTail() {
         let old = (0..<5).map { topic(Double($0 * 100), "t\($0)") }
-        // The model echoed everything, renamed the current topic and added one.
         let reply = [topic(0, "t0"), topic(100, "t1 改"), topic(300, "t3"), topic(400, "t4 改"), topic(500, "t5")]
         let merged = NotesEngine.merge(old, frozen: 3, returned: reply)
         #expect(merged.map(\.title) == ["t0", "t1", "t2", "t3", "t4 改", "t5"])
     }
 
     @Test func nothingFrozenKeepsEveryTopic() {
-        // The first update over many lines: nothing to echo, so every topic is the model's own.
         let reply = (0..<5).map { topic(Double($0 * 100), "t\($0)") }
         #expect(NotesEngine.merge([], frozen: 0, returned: reply) == reply)
         #expect(NotesEngine.merge([topic(0, "t0")], frozen: 0, returned: reply) == reply)
@@ -62,8 +64,6 @@ import Testing
     }
 
     @Test func fullLiveNotesJoinTheShortestSettledPair() {
-        // Twelve topics, t3 and t4 the shortest neighbours (t3 to t5 is 100 s): a new topic
-        // still starts, and those two become one.
         let starts: [Double] = [0, 100, 200, 300, 330, 400, 600, 700, 800, 900, 1000, 1100]
         let old = starts.enumerated().map { topic($0.element, "t\($0.offset)", ["a\($0.offset)", "b\($0.offset)", "c\($0.offset)"]) }
         let reply = [topic(1000, "t10"), topic(1100, "t11"), topic(1200, "t12")]
@@ -97,7 +97,6 @@ import Testing
         #expect(p.contains("- 00:00 最早的话题: s"))
         #expect(!json.contains("最早的话题"))
         #expect(json.contains("第二个话题") && json.contains("当前话题"))
-        // A full rewrite has nothing frozen.
         let fresh = NotesEngine.prompt(notes: notes, lines: lines(24), from: 20, language: "Simplified Chinese", final: false)
         #expect(!fresh.contains("Earlier topics"))
     }
@@ -113,7 +112,6 @@ import Testing
     }
 
     @Test func longMeetingsSplitByTime() {
-        // A line every 10 s: 90 min stays whole, 4 h becomes four parts of an hour.
         #expect(NotesEngine.parts(lines(540)) == [0..<540])
         let two = NotesEngine.parts(lines(1440))
         #expect(two.count == 4)
@@ -134,7 +132,6 @@ import Testing
         #expect(merge.contains("Part 2 of 2:\n{\"summary\":\"b\"}"))
         #expect(merge.contains("Return the full notes as one JSON object"))
         #expect(merge.contains("\"topics\": []"))
-        // Each of three parts gets two of the eight topics.
         #expect(p.contains("use at most 2 topics"))
     }
 
@@ -160,14 +157,11 @@ import Testing
     }
 
     @Test func partTopicsKeepATopicOverItsContinuation() {
-        // A 2.5-hour meeting's last part, asked for 2 topics, came back with 3: the budget topic's
-        // end as its own. Kept first and last, the budget topic at 125 min was lost.
         let part = [topic(6000, "营销发布安排", ["a"]), topic(7500, "预算评审", ["b"]), topic(8982, "预算评审（续）", ["c"])]
         let kept = NotesEngine.thinned(part, to: 2, end: 8990)
         #expect(kept.map(\.title) == ["营销发布安排", "预算评审"])
         #expect(kept.map(\.start) == [6000, 7500])
         #expect(kept[1].points == ["b", "c"])
-        // Told apart by time alone, the stub still joins the topic it ends.
         let other = [topic(6000, "营销发布安排"), topic(7500, "预算评审"), topic(8982, "收尾")]
         #expect(NotesEngine.thinned(other, to: 2, end: 8990).map(\.start) == [6000, 7500])
         #expect(NotesEngine.subject("Budget review (cont.)") == "Budget review")
@@ -193,5 +187,75 @@ import Testing
         let first = FixTermsView.fixedWords(s).map(\.word)
         #expect(first == ["李雷", "Cicada", "Kubernetes", "OpenAI", "张三", "王总"])
         for _ in 0..<20 { #expect(FixTermsView.fixedWords(s).map(\.word) == first) }
+    }
+
+    @Test func outOfOrderTailTimestampDoesNotCollapseSettledTopics() {
+        let starts: [Double] = [74, 300, 700, 1200, 1800, 2400, 3000, 3500, 4000, 4400, 4700, 4900]
+        let old = starts.enumerated().map { topic($0.element, "议题\($0.offset)") }
+        let bogus = topic(107.5, "新议题行号错成L5", ["要点A", "要点B"], [107.5, 5050])
+        var next = MeetingNotes()
+        next.topics = NotesEngine.merge(old, frozen: 10, returned: [old[10], old[11], bogus])
+        var prev = MeetingNotes()
+        prev.topics = old
+        NotesEngine.carryTimes(from: prev, into: &next)
+        #expect(next.topics.count == NotesEngine.liveMaxTopics)
+        #expect(zip(next.topics, next.topics.dropFirst()).allSatisfy { $0.start <= $1.start })
+        #expect(next.topics.last?.start ?? 0 >= 4900)
+        #expect(next.topics.last?.pointTimes == [nil, 5050])
+        #expect(next.topics[0].title == "议题0 / 议题1")
+    }
+
+    @Test func repeatedJoinsCapTitleAndSummaryLength() {
+        var acc = NoteTopic(start: 0, title: "组网目标与自我介绍", summary: "对方说明组网目标与自我介绍要求，华林和秦真先后按格式介绍自己。", points: ["p1"])
+        for i in 1...30 {
+            let other = NoteTopic(start: Double(i * 120), title: "与会嘉宾第\(i)轮行业经验与AI转型讨论",
+                                  summary: "第\(i)位嘉宾围绕团队管理、客户需求与AI工作流分享了具体实践经验。", points: ["p\(i + 1)"])
+            acc = NotesEngine.joined(acc, other)
+        }
+        #expect(acc.title.count <= NotesEngine.topicTitleLimit + 1)
+        #expect(!acc.title.hasSuffix("……"))
+        #expect(acc.summary.count <= NotesEngine.topicSummaryLimit + 1)
+        #expect(acc.points.count <= 4)
+    }
+
+    @Test func carryTimesPreservesConclusionTodoAndFishboneSupport() {
+        var old = MeetingNotes()
+        old.conclusions = [NoteItem(text: "自动化剪辑宣传不可信", owner: nil, support: 2, t: 7041)]
+        old.todos = [NoteItem(text: "发商业文明书单", owner: "对方", support: 1, t: 5797)]
+        old.topics = [NoteTopic(start: 7195, title: "人才培养", summary: "s", points: [],
+                                fishbone: Fishbone(question: "如何投资于人",
+                                                   branches: [FishboneBranch(label: "经费", detail: "科研与临床", t: 7214, support: 2)]))]
+        var next = MeetingNotes()
+        next.conclusions = [NoteItem(text: "自动化剪辑宣传不可信", owner: nil, support: 0, t: nil)]
+        next.todos = [NoteItem(text: "发商业文明书单", owner: "对方", support: 0, t: nil)]
+        next.topics = [NoteTopic(start: 7195, title: "人才培养", summary: "s", points: [],
+                                 fishbone: Fishbone(question: "如何投资于人",
+                                                    branches: [FishboneBranch(label: "经费", detail: "科研与临床", t: nil, support: 0)]))]
+        NotesEngine.carryTimes(from: old, into: &next)
+        #expect(next.conclusions[0].t == 7041 && next.conclusions[0].support == 2)
+        #expect(next.todos[0].t == 5797 && next.todos[0].support == 1)
+        #expect(next.topics[0].fishbone?.branches[0].t == 7214)
+        #expect(next.topics[0].fishbone?.branches[0].support == 2)
+    }
+
+    @Test func fishboneCapsBranchesAndHandlesEmptyQuestionInExports() {
+        let raw = """
+        {"summary":"s","topics":[
+          {"title":"A","points":["p"],"fishbone":{"question":"","branches":[{"label":"b1","detail":"d1"},{"label":"b2","detail":"d2"}]}},
+          {"title":"B","points":["p"],"fishbone":{"question":"为何忙不过来","branches":[
+            {"label":"1","detail":"d","evidence":["L1"]},{"label":"2","detail":"d","evidence":["L1"]},
+            {"label":"3","detail":"d","evidence":["L1"]},{"label":"4","detail":"d","evidence":["L1"]},
+            {"label":"5","detail":"d","evidence":["L1"]},{"label":"6","detail":"d","evidence":["L1"]}]}}]}
+        """
+        let parsed = NotesEngine.parse(raw, times: [10, 20], startedAt: 0)!
+        #expect(parsed.topics[0].fishbone == nil)
+        #expect(parsed.topics[1].fishbone?.branches.count == 5)
+        var legacy = MeetingNotes()
+        legacy.summary = "总结"
+        legacy.topics = [NoteTopic(start: 60, title: "旧记录", summary: "", points: [],
+                                   fishbone: Fishbone(question: "", branches: [FishboneBranch(label: "原因", detail: "不反馈", t: 60, support: 1)]))]
+        let md = TranscriptExport.notesMarkdown(legacy)
+        #expect(!md.contains("****"))
+        #expect(md.contains("**\(L("为什么"))**"))
     }
 }

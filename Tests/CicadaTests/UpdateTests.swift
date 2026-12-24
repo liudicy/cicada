@@ -60,8 +60,6 @@ import Testing
         #expect(UpdateChecker.decode(Data(one.utf8)).flatMap { UpdateChecker.newestMac(in: $0, suffix: "-macOS-AppleSilicon.zip") }?.version == "1.3.0")
     }
 
-    /// The fork's dev feed: prereleases named Cicada-Dev-… with checksums-dev.txt, and the
-    /// four-component fork versions comparing above the upstream base.
     @Test func theForkFeedReadsDevPrereleases() {
         let fork = { (releases: [String]) -> String? in
             UpdateChecker.decode(Data("[\(releases.joined(separator: ","))]".utf8))
@@ -70,10 +68,9 @@ import Testing
         }
         let old = Self.release("v1.1.1.1", ["Cicada-Dev-1.1.1.1-macOS-AppleSilicon.zip", "checksums-dev.txt"], prerelease: true)
         let new = Self.release("v1.1.1.2", ["Cicada-Dev-1.1.1.2-macOS-AppleSilicon.zip", "checksums-dev.txt"], prerelease: true)
-        // The first fork packaging, before the tag scheme went dotted, is never offered.
         let legacy = Self.release("v1.1.1-fork.1", ["Cicada-Dev-1.1.1-macOS-AppleSilicon.zip", "checksums-dev.txt"], prerelease: true)
         #expect(fork([legacy, old, new]) == "1.1.1.2")
-        #expect(fork([legacy]) == "1.1.1-fork.1")  // found, but isNewer keeps it from offering
+        #expect(fork([legacy]) == "1.1.1-fork.1")
         #expect(UpdateChecker.isNewer("1.1.1.2", than: "1.1.1.1"))
         #expect(UpdateChecker.isNewer("1.1.1.1", than: "1.1.1"))
         #expect(!UpdateChecker.isNewer("1.1.1-fork.1", than: "1.1.1.1"))
@@ -88,12 +85,10 @@ import Testing
         #expect(UpdateChecker.due(last: nil, now: now, after: UpdateChecker.every))
         #expect(UpdateChecker.due(last: now.addingTimeInterval(-4 * 3600), now: now, after: UpdateChecker.every))
         #expect(!UpdateChecker.due(last: now.addingTimeInterval(-3 * 3600), now: now, after: UpdateChecker.every))
-        // Waking or opening the panel checks once the last check is an hour old.
         #expect(UpdateChecker.due(last: now.addingTimeInterval(-3601), now: now, after: UpdateChecker.stale))
         #expect(!UpdateChecker.due(last: now.addingTimeInterval(-600), now: now, after: UpdateChecker.stale))
     }
 
-    /// A clock set back must not stop checks until it catches up.
     @Test func dueWhenLastCheckIsInTheFuture() {
         #expect(UpdateChecker.due(last: now.addingTimeInterval(86_400), now: now, after: UpdateChecker.every))
     }
@@ -105,7 +100,6 @@ import Testing
         #expect(Updates.checkedAgo(now.addingTimeInterval(-3 * 86_400), now: now) == L("3 天前查过"))
     }
 
-    /// One notification per version, and none while a meeting or speaking is on.
     @Test func notifiesOncePerVersionWhenIdle() {
         #expect(Updates.shouldNotify("1.1.0", notified: nil, busy: false))
         #expect(Updates.shouldNotify("1.2.0", notified: "1.1.0", busy: false))

@@ -1,11 +1,4 @@
 #!/usr/bin/env bash
-# Merges the latest upstream (wquguru/cicada) into this fork's main, keeping the
-# fork's own commits on top. Run on main:  scripts/sync-upstream.sh
-#
-# The fork's rule for conflicts:
-#   - Where upstream now ships the same feature the fork added, take upstream's
-#     version:  git checkout --theirs -- <file>
-#   - Everywhere else, keep the fork's behaviour and merge by hand.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

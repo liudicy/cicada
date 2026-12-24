@@ -6,13 +6,13 @@
 
 <p align="center">
   Every call. Every stream. No language barrier.<br>
-  Understand, speak back, and remember everything. Live meeting notes, bilingual transcripts, subtitles and interpreting on Mac, Windows, Linux and Android.
+  Understand, speak back, and remember everything. Live meeting notes, bilingual transcripts, subtitles and interpreting on Mac, Windows, Linux, Android, iPhone and iPad.
 </p>
 
 <p align="center">
   <a href="https://cicada.indaloop.app"><img src="https://img.shields.io/badge/Website-cicada.indaloop.app-E8552B?style=for-the-badge" alt="Website: cicada.indaloop.app" height="36"></a>
   &nbsp;
-  <a href="https://cicada.indaloop.app/en/download/"><img src="https://img.shields.io/badge/Download-Mac%20·%20Windows%20·%20Linux%20·%20Android-15171C?style=for-the-badge" alt="Download for Mac, Windows, Linux and Android" height="36"></a>
+  <a href="https://cicada.indaloop.app/en/download/"><img src="https://img.shields.io/badge/Download-Mac%20·%20Windows%20·%20Linux%20·%20Android%20·%20iPhone%20·%20iPad-15171C?style=for-the-badge" alt="Download for Mac, Windows, Linux, Android, iPhone and iPad" height="36"></a>
   &nbsp;
   <a href="https://x.com/wquguru"><img src="https://img.shields.io/badge/Follow-@wquguru-000000?style=for-the-badge&logo=x&logoColor=white" alt="Follow @wquguru on X" height="36"></a>
 </p>
@@ -22,6 +22,7 @@
   <img src="https://img.shields.io/badge/Windows-10%202004%2B-black" alt="Windows 10 2004+">
   <img src="https://img.shields.io/badge/Ubuntu-22.04%2B-black" alt="Ubuntu 22.04+">
   <img src="https://img.shields.io/badge/Android-10%2B-black" alt="Android 10+">
+  <img src="https://img.shields.io/badge/iOS-26%2B-black" alt="iOS 26+">
   <img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="Apache-2.0">
 </p>
 
@@ -74,8 +75,9 @@ In meetings or livestreams, Cicada gives you live bilingual subtitles and writes
 | Windows | Windows 10 2004+, x64 / ARM64 | Needs an AI service key (Ling, OpenRouter, ZenMux, etc.); see [windows/](windows/README.md) |
 | Linux | Ubuntu 22.04 / 24.04 desktop | Needs an AI service key; the notes window is visible in screen sharing; see [linux/](linux/README.md) |
 | Android | Android 10+ | Needs an AI service key; subtitles for videos and streams, face-to-face interpreting; see [android/](android/README.md) |
+| iPhone / iPad | iOS / iPadOS 26+ | Public beta on TestFlight. On-device recognition (works without a key); listens to the room, and to other apps through a screen broadcast; face-to-face interpreting; see [below](#iphone-and-ipad) |
 
-Installers are available on [the download page](https://cicada.indaloop.app/en/download/) and [Releases](https://github.com/wquguru/cicada/releases). All four platforms share the same version number and meeting record format. The sections below use the Mac app to walk through the features.
+Installers are available on [the download page](https://cicada.indaloop.app/en/download/) and [Releases](https://github.com/wquguru/cicada/releases). The iPhone and iPad app installs from [TestFlight](https://testflight.apple.com/join/6qzpqJQf). Every platform shares the same version number and meeting record format. The sections below use the Mac app to walk through the features.
 
 ## Features
 
@@ -122,6 +124,8 @@ Click **Share…** to generate a link to the notes (optionally including the ful
 ## Privacy & Permissions
 
 **Apple silicon Macs**: Recording and speech recognition run on your computer; audio never leaves it. Only the recognized text is sent out (for translation and meeting notes). Exceptions: the lines you speak during interpreting with a Ling key configured, clicking **Use Ling for Now**, or switching to a self-hosted service in **Settings › AI Service** will send audio to the corresponding service. Without an API key, live subtitles, translation, meeting records, and interpreting all work for free. Live notes, one-step voice translation, and voice cloning require your own Ling (Ant Group's LLM service) API key. An hour of meetings costs roughly ¥0.15 to ¥1 RMB, and Ling provides ¥10 of free credit every month, enough for 10 to 50 hours.
+
+**iPhone and iPad**: Like Apple silicon Macs, recording and speech recognition run on the device; only the recognized text is sent out (for translation and notes). Subtitles, translation and meeting records work without a key; live notes need a Ling key or another AI service.
 
 **Intel Macs, Windows, Linux, Android**: Speech recognition runs in the cloud and requires an AI service key; audio is sent in segments to Ling's Ming or your chosen service (OpenRouter, ZenMux, etc.). Recordings and meeting records still stay only on your device.
 
@@ -188,16 +192,21 @@ Requires Ubuntu 22.04 or 24.04 desktop (x86_64 or arm64). Download `Cicada-<vers
 
 Requires Android 10+. Download and install `Cicada-<version>-Android.apk`; on Android 15 and later, allow restricted settings in App info the first time you turn on floating subtitles. It also includes on-device voiceprints to separate speakers and fixes misheard words live while listening. Call and meeting apps block internal audio capture on Android—just put the call on speaker and switch to **In person**.
 
+### iPhone and iPad
+
+Requires iOS / iPadOS 26+. The app is in public beta: install TestFlight from the App Store, then open [the invite link](https://testflight.apple.com/join/6qzpqJQf) on your iPhone or iPad. Speech is recognized on the device, and **Auto-detect** picks the language. Subtitles, translation and meeting records work without a key; live notes need a Ling key, OpenRouter, ZenMux or your own service.
+
+It listens to the room through the microphone, and **Face-to-Face Interpreting** speaks the translation through the speaker (hands-free too). To hear another app, such as an X Space or a video, choose **Phone's sound** under **Audio source** and start the screen broadcast; call apps with echo cancellation come through silent, and what you say in a Space isn't included. It can't speak into other apps. Recordings and videos import from Files, Photos or the share sheet. Records use the Mac's format and export to Markdown, Word and SRT or a share link, and it can remember people by voice. While listening, it shows in a Live Activity and the Dynamic Island; the Action Button, Control Center and Siri start it.
+
 ## Roadmap
 
 In rough order of priority; feel free to open an Issue for what you'd like to see. See [docs/ROADMAP.md](docs/ROADMAP.md) for details.
 
-- **Record my own speech**: Continuously listen to the microphone with echo cancellation during meetings so what you say directly is also included in records and notes.
 - **Windows code signing**: Official signing for the Windows installer to eliminate the security prompt (the Mac app is already notarized), and AI keys back in the system keychain.
 - **Speaker recognition on the other platforms**: The Mac already remembers frequent coworkers' voices and recognizes them in later meetings; Windows, Linux and Android come next.
 - **Notes without a key**: Generate meeting notes on supported Macs using Apple's on-device models.
 - **Android on app stores**: No more manual APK installs.
-- **iPhone and iPad**: Starting with listening to meeting rooms, face-to-face interpreting, and meeting records.
+- **iPhone and iPad on the App Store**: The app is in public beta on TestFlight now; an App Store listing comes next.
 
 ## Uninstall
 
@@ -217,7 +226,7 @@ open build/Cicada.app
 scripts/package.sh          # package release DMG, zip, and SHA-256 checksums
 ```
 
-See [AGENTS.md](AGENTS.md) for code architecture. The website source is in `site/` (generated by `scripts/site.py`), and release history is in [CHANGELOG.md](CHANGELOG.md) or on the [website changelog](https://cicada.indaloop.app/changelog/).
+See [AGENTS.md](AGENTS.md) for code architecture. Pull requests are **Issue-First / Invite-Only** (open an Issue first; unsolicited PRs are automatically closed — see [CONTRIBUTING.md](CONTRIBUTING.md)). The website source is in `site/` (generated by `scripts/site.py`), and release history is in [CHANGELOG.md](CHANGELOG.md) or on the [website changelog](https://cicada.indaloop.app/changelog/).
 
 ## License
 

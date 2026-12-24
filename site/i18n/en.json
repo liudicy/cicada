@@ -13,13 +13,13 @@
   "download_free": "Download free",
   "suggest_label": "Language suggestion",
   "suggest_close": "Dismiss",
-  "home_title": "Cicada: live subtitles, interpreting and meeting notes for any call or stream | Free for Mac, Windows, Linux and Android",
-  "home_desc": "Cicada listens to whatever your computer or phone is playing and gives you live translated subtitles, push-to-talk interpreting and AI meeting notes. Works in Zoom, Teams, Google Meet, X Spaces, YouTube Live and Discord, with no bot in the call. For Mac, Windows, Linux and Android, free and open source; on Apple silicon Macs, audio never leaves your computer.",
+  "home_title": "Cicada: live subtitles, interpreting and meeting notes for any call or stream | Free for Mac, Windows, Linux, Android and iPhone",
+  "home_desc": "Cicada listens to whatever your computer or phone is playing and gives you live translated subtitles, push-to-talk interpreting and AI meeting notes. Works in Zoom, Teams, Google Meet, X Spaces, YouTube Live and Discord, with no bot in the call. For Mac, Windows, Linux, Android and iPhone, free and open source; on Apple silicon Macs and iPhones, audio never leaves the device.",
   "og_title": "Cicada: any call, any stream, no language barrier",
-  "og_desc": "Live subtitles, interpreting and AI meeting notes on Mac, Windows, Linux and Android. Understand, speak up, remember.",
-  "ld_desc": "Live translated subtitles, interpreting and AI meeting notes on Mac, Windows, Linux and Android, for any call or stream.",
+  "og_desc": "Live subtitles, interpreting and AI meeting notes on Mac, Windows, Linux, Android and iPhone. Understand, speak up, remember.",
+  "ld_desc": "Live translated subtitles, interpreting and AI meeting notes on Mac, Windows, Linux, Android and iPhone, for any call or stream.",
   "feed_title": "Cicada changelog",
-  "pill": "Free and open source · Mac · Windows · Linux · Android",
+  "pill": "Free and open source · Mac · Windows · Linux · Android · iPhone",
   "kicker": "Cicada listens, speaks and remembers for you",
   "slogan": "Any call, any stream,<br>no language barrier.",
   "sub": "Understand. Speak up. Remember.",
@@ -30,8 +30,8 @@
   "version": "Version",
   "whats_new": "What’s new",
   "how_to_start": "Get started in three steps",
-  "send_head": "The iPhone app is on its way",
-  "send_text": "Cicada runs on Mac, Windows and Linux computers and on Android phones. Send this page to your computer to download it for free.",
+  "send_head": "Use Cicada on your computer",
+  "send_text": "On a computer Cicada hears your meeting apps and can interpret for you. Send this page to your computer to download it for free.",
   "send_btn": "Send to my computer",
   "send_copied": "Link copied. Open it on your computer",
   "send_prompt": "Copy this link and open it on your computer:",
@@ -143,7 +143,7 @@
   "latest_all": "Full changelog →",
   "upcoming": "Coming soon",
   "cta_h": "In your next meeting, Cicada <em>listens</em>, <em>speaks</em> and <em>remembers</em> for you.",
-  "cta_p": "They talk, you read subtitles in your language; you talk, they hear theirs; the meeting is turned into notes as it goes, and you keep a bilingual record. On Mac, Windows, Linux and Android.",
+  "cta_p": "They talk, you read subtitles in your language; you talk, they hear theirs; the meeting is turned into notes as it goes, and you keep a bilingual record. On Mac, Windows, Linux, Android and iPhone.",
   "start_title": "Get started with Cicada in three steps | Mac, Windows, Linux, Android: download, AI service, first run",
   "start_desc": "Pick your platform, install Cicada, connect OpenRouter or Ling (Ling gives ¥10 of credit every month), then follow the app’s first-run guide. About five minutes.",
   "start_h1": "Get started in three steps",
@@ -151,7 +151,7 @@
   "start_req": "Requires macOS 14.4 or later (Apple silicon or Intel)",
   "start_mac_q": "Will it run on my Mac?",
   "start_mob_h": "Install it on your computer",
-  "start_mob_p": "The iPhone app is on its way. Send the download link to your computer; you can sign up for an AI service key on your phone right now.",
+  "start_mob_p": "Send the download link to your computer; you can sign up for an AI service key on your phone right now.",
   "s1_h": "Download and install",
   "s1_p": "Open the DMG and drag Cicada into Applications.",
   "gate_h": "Notarized by Apple",
@@ -192,8 +192,8 @@
   "later2_p": "Record 15 seconds and the translation is spoken in your voice. Record it in Settings › Interpreting.",
   "more": "Models, shortcuts, uninstalling and other details are in the <a href=\"{{REPO}}/blob/main/README.md\">README on GitHub</a>.",
   "foot_slogan": "Cicada hears every meeting, and speaks up for you.",
-  "foot_desc": "Named for the insect that’s never quiet. Live subtitles, interpreting and AI meeting notes on Mac, Windows, Linux and Android. Free and open source.",
-  "foot_meta": "Mac · Windows · Linux · Android",
+  "foot_desc": "Named for the insect that’s never quiet. Live subtitles, interpreting and AI meeting notes on Mac, Windows, Linux, Android and iPhone. Free and open source.",
+  "foot_meta": "Mac · Windows · Linux · Android · iPhone",
   "foot_label": "Footer",
   "f_product": "Product",
   "f_subtitles": "Live subtitles",
@@ -233,26 +233,22 @@
   "road_h": "Roadmap",
   "road_link": "Tell us what you need →",
   "road_sub": "In order, and subject to change",
-  "road_next": "Next · Mac",
+  "road_next": "Next",
   "road_later": "Later",
   "road_none": "Not planned",
   "road_tag": "Older Macs",
   "road_items": [
     [
-      "Record what I say",
-      "What you say out loud in the meeting goes into the notes too"
-    ],
-    [
       "Proper Windows signing",
       "No more “Run anyway” on first launch"
     ],
     [
-      "Voice recognition",
-      "Know people you meet often from one meeting to the next; voiceprints stay on your Mac"
+      "Voice recognition on the other platforms",
+      "Windows, Linux and Android learn to know people you meet often, too"
     ],
     [
       "Notes without a key",
-      "Written by an on-device model, or any AI service you choose"
+      "Written by an on-device model on supported Macs"
     ]
   ],
   "road_later_items": [
@@ -261,8 +257,8 @@
       "No more installing the APK from a browser"
     ],
     [
-      "iPhone",
-      "Listening to the room, face-to-face interpreting and meeting records"
+      "iPhone on the App Store",
+      "No more installing through TestFlight"
     ]
   ],
   "road_none_items": [],
@@ -279,7 +275,7 @@
     ],
     [
       "What about Windows, Linux and phones?",
-      "Windows 10 (2004) or later, the Ubuntu 22.04 / 24.04 desktop and Android 10 or later are all supported, with the same meeting records as the Mac. These apps also hand listening to the AI service, so they need Ling, OpenRouter, ZenMux or your own server; Windows and Linux can listen to the room too. On Linux the notes window shows up in screen sharing; on Android, interpreting is face to face through the speaker. The iPhone app is on its way."
+      "Windows 10 (2004) or later, the Ubuntu 22.04 / 24.04 desktop and Android 10 or later are all supported, with the same meeting records as the Mac. These apps also hand listening to the AI service, so they need Ling, OpenRouter, ZenMux or your own server; Windows and Linux can listen to the room too. On Linux the notes window shows up in screen sharing; on Android, interpreting is face to face through the speaker. The iPhone and iPad (iOS 26 or later) have a public beta through TestFlight that recognizes speech on the device, so subtitles work without a key; a screen broadcast lets it hear other apps such as an X Space, though calls with echo cancellation come through silent."
     ],
     [
       "Does it work with Teams, DingTalk, or Google Meet?",
@@ -316,7 +312,7 @@
   ],
   "nav_download": "Download",
   "all_downloads": "All downloads",
-  "also_on": "Also for <a href=\"{{DOWNLOAD_PAGE}}#windows\">Windows</a> · <a href=\"{{DOWNLOAD_PAGE}}#linux\">Linux</a> · <a href=\"{{DOWNLOAD_PAGE}}#android\">Android</a> · <a href=\"{{DOWNLOAD_PAGE}}\">All downloads</a>",
+  "also_on": "Also for <a href=\"{{DOWNLOAD_PAGE}}#windows\">Windows</a> · <a href=\"{{DOWNLOAD_PAGE}}#linux\">Linux</a> · <a href=\"{{DOWNLOAD_PAGE}}#android\">Android</a> · <a href=\"{{DOWNLOAD_PAGE}}#ios\">iPhone</a> · <a href=\"{{DOWNLOAD_PAGE}}\">All downloads</a>",
   "dl_windows": "Download for Windows",
   "dl_linux": "Download for Linux",
   "dl_android": "Download for Android",
@@ -340,10 +336,10 @@
       "Android 10+"
     ]
   ],
-  "dlp_title": "Download Cicada | Free for Mac, Windows, Linux and Android",
-  "dlp_desc": "Cicada for Mac, Windows, Linux and Android. Free and open source, with a SHA-256 checksum for every file.",
+  "dlp_title": "Download Cicada | Free for Mac, Windows, Linux, Android and iPhone",
+  "dlp_desc": "Cicada for Mac, Windows, Linux, Android and iPhone. Free and open source, with a SHA-256 checksum for every file.",
   "dlp_h1": "Download Cicada",
-  "dlp_lead": "Free and open source, from GitHub Releases. All four apps share one meeting record format.",
+  "dlp_lead": "Free and open source, from GitHub Releases. All five apps share one meeting record format.",
   "dlp_yours": "Your system",
   "dlp_soon": "Coming soon",
   "dlp_mac_sys": "macOS 14.4 or later · Apple silicon or Intel",
@@ -420,7 +416,7 @@
       "✓"
     ]
   ],
-  "dlp_more": "Each file’s SHA-256 is in checksums.txt on its release page. <a href=\"{{REPO}}/releases\">All versions</a> · The iPhone app is on its way.",
+  "dlp_more": "Each file’s SHA-256 is in checksums.txt on its release page. <a href=\"{{REPO}}/releases\">All versions</a>",
   "start_tabs_label": "Pick your platform",
   "s2_badge_req": "Required · about 1 minute",
   "s2_req_h": "Required on this platform",
@@ -561,5 +557,51 @@
   "share_js_chapters_lines": "Chapters and dialogue",
   "share_js_show_src": "Show original",
   "share_js_expand_all": "Open all dialogue",
-  "share_js_collapse_all": "Close all"
+  "share_js_collapse_all": "Close all",
+  "privacy_title": "Privacy policy · Cicada",
+  "privacy_desc": "Cicada collects no personal information, and meeting records stay on your own devices. Here is where sound and text go.",
+  "privacy_h1": "Privacy policy",
+  "privacy_lead": "Cicada has no accounts, no analytics and no ads. Meeting records stay on your own devices.",
+  "privacy_items": [
+    [
+      "Sound",
+      "On a Mac with Apple silicon, an iPhone or an iPad, speech becomes text on the device and the sound never leaves it. On an Intel Mac, Windows, Linux and Android, or when you hand recognition to an AI service in Settings, the sound is sent in short pieces to the AI service you picked. When interpreting, the sentences you say while holding the talk key go to the AI service to be translated and spoken."
+    ],
+    [
+      "Text",
+      "The recognized text goes to a translation service for the subtitles: Google Translate without a key, or the AI service you picked (Ling, OpenRouter, ZenMux or your own) with one. Notes are written by the AI service you picked. These services handle what they receive under their own privacy policies."
+    ],
+    [
+      "Meeting records and recordings",
+      "Transcripts, notes and recordings stay on your device, or in a folder you chose. We never receive them and cannot see them."
+    ],
+    [
+      "AI keys",
+      "A key you enter is kept on the device in a file only Cicada can read, and is used only to call that AI service. It is never sent to us, logged or exported."
+    ],
+    [
+      "The phone's sound (iPhone, iPad)",
+      "When Cicada listens to other apps through a screen broadcast, its extension only passes the sound those apps play to Cicada, and it stays on the phone. The screen image is neither kept nor sent anywhere."
+    ],
+    [
+      "Sharing a meeting",
+      "Only when you share a meeting is it uploaded to cicada.indaloop.app to make a link. When the link expires or you turn it off, the content is deleted. Uploads are checked automatically to prevent abuse."
+    ],
+    [
+      "Update checks",
+      "The Mac, Windows, Linux and Android apps check GitHub for new versions."
+    ],
+    [
+      "Contact",
+      "Questions: hello@wqu.guru."
+    ]
+  ],
+  "privacy_updated": "Updated November 29, 2026",
+  "f_privacy": "Privacy",
+  "dl_ios": "Install with TestFlight",
+  "dlp_ios_sys": "iOS / iPadOS 26 or later",
+  "dlp_ios_btn": "Install with TestFlight",
+  "dlp_ios_note": "Public beta. Recognizes speech on the phone, so subtitles work without a key; listens to the room, or to other apps such as an X Space through a screen broadcast.",
+  "ios_head": "Runs on this iPhone",
+  "ios_text": "Public beta: listen to the room, or to an X Space or a video through a screen broadcast; face-to-face interpreting and importing recordings. Needs iOS 26 or later and Apple’s TestFlight app."
 }

@@ -1,0 +1,71 @@
+name: pr-policy
+
+on:
+  pull_request_target:
+    types: [opened, reopened]
+
+permissions:
+  issues: read
+  pull-requests: write
+
+jobs:
+  gate:
+    if: github.repository == 'wquguru/cicada'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const author = (pr.user?.login || '').toLowerCase();
+
+            const allowlist = new Set([
+              owner.toLowerCase(),
+            ]);
+            if (allowlist.has(author)) return;
+
+            const prLabels = (pr.labels || []).map(l => l.name);
+            if (prLabels.includes('pr-welcome')) return;
+
+            const text = `${pr.title || ''}\n${pr.body || ''}`;
+            const refs = [...new Set([...text.matchAll(/#(\d+)\b/g)].map(m => Number(m[1])))].slice(0, 10);
+
+            for (const num of refs) {
+              try {
+                const { data: issue } = await github.rest.issues.get({
+                  owner,
+                  repo,
+                  issue_number: num,
+                });
+                if (!issue.pull_request && issue.state === 'open') {
+                  const labels = (issue.labels || []).map(l => typeof l === 'string' ? l : l.name);
+                  if (labels.includes('pr-welcome') || labels.includes('help wanted')) {
+                    core.info(`Allowed via approved issue #${num}`);
+                    return;
+                  }
+                }
+              } catch (_) {}
+            }
+
+            await github.rest.issues.createComment({
+              owner,
+              repo,
+              issue_number: pr.number,
+              body: [
+                'Thanks for your interest in Cicada!',
+                '',
+                'To keep on-device privacy guarantees and cross-platform parity tight across all five platforms, Cicada uses an **Issue-First / Invite-Only** pull-request policy and does not accept unsolicited PRs (especially new features, UI changes, or full-interface translations).',
+                '',
+                '- **Found a bug or want a feature?** Please [open an Issue](https://github.com/wquguru/cicada/issues/new) with clear reproduction steps or context first.',
+                '- **Want to send a fix?** Wait until a maintainer adds the `pr-welcome` (or `help wanted`) label to the issue, then reference `#<issue-number>` in your PR description (or ask on the issue to have this PR reopened).',
+              ].join('\n'),
+            });
+
+            await github.rest.pulls.update({
+              owner,
+              repo,
+              pull_number: pr.number,
+              state: 'closed',
+            });

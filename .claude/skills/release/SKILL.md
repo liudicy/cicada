@@ -43,10 +43,10 @@ Smoke check: onboarding, sample meeting, one AI service with a good key, End Mee
 
 ## Resources: 32 GB, 10 cores, shared with other sessions
 
-- Guest RAM: tart Mac 8G, Windows 8G, Ubuntu 6G, Android ~2G. **At most two of tart / Windows / Ubuntu at once**; Android and the Mac dev build fit beside them. Before booting one, check `sysctl vm.swapusage` (more than 2 GB free; free memory % alone looks fine while swap is full), `memory_pressure`, and `pgrep -fl "qemu|tart run|emulator"`.
-- Claim a VM before you use it: `ListAgents`, and message any live-subs session that may be using it. Release it as soon as its platform passes: `tools/macos-vm/vm.sh stop`, `windows/vm/vmctl.sh stop`, `linux/vm/vmctl.sh stop`, `adb emu kill`. A peer needing quiet can have them paused: `kill -STOP` the qemu pids, tell your agents, `kill -CONT` after.
+- Guest RAM: Windows 8G, Ubuntu 6G, Android ~2G; with the Mac dev build they fit together. Before booting one, check `sysctl vm.swapusage` (more than 2 GB free; free memory % alone looks fine while swap is full), `memory_pressure`, and `pgrep -fl "qemu|emulator"`.
+- Claim a VM before you use it: `ListAgents`, and message any live-subs session that may be using it. Release it as soon as its platform passes: `windows/vm/vmctl.sh stop`, `linux/vm/vmctl.sh stop`, `adb emu kill`. A peer needing quiet can have them paused: `kill -STOP` the qemu pids, tell your agents, `kill -CONT` after.
 - The Mac dev build is single-instance and shared: launching yours replaces a peer's. Never quit the user's installed app while it records (newest `Sessions/<id>` still being written).
-- At the end, nothing of yours is left running: VMs, the emulator, the Mac VM's ssh tunnel, dev builds. Disk is tight (`df -h ~`): delete downloaded drafts after checking them.
+- At the end, nothing of yours is left running: VMs, the emulator, dev builds. Disk is tight (`df -h ~`): delete downloaded drafts after checking them.
 
 ## Time: watch every agent
 
@@ -65,10 +65,11 @@ Smoke check: onboarding, sample meeting, one AI service with a good key, End Mee
 
 | Platform | Machine | Drive it with |
 |---|---|---|
-| Mac | dev build on this Mac; tart VM `cicada-macos14` for upgrades / clean installs | `tools/lsctl`, `tools/macos-vm/vm.sh`, `tools/README.md` |
+| Mac | dev build on this Mac; no macOS 14 VM for now (no clean install or upgrade on 14) | `tools/lsctl`, `tools/README.md` |
 | Windows | qemu `cicada-win11` | `windows/vm/`, `windows/scripts/cicadactl.ps1` |
 | Linux | qemu `cicada-ubuntu` | `linux/vm/`, `linux/scripts/cicadactl` |
 | Android | emulator `cicada` | `android/scripts/` `emulator.sh`, `cicadactl.sh`, `shot.sh` |
+| iOS | iPhone and iPad simulators; TestFlight on a person's phone | `ios/AGENTS.md`, `ios/scripts/run.sh`, `ctl.sh` |
 
 - Only the platforms and checks the plan names. One background agent per port that needs one (within the resource budget), the Mac yourself; brief each in a file under `~/cicada-verify/<x.y.z>/` (change list, checks, machine, stop command) rather than in the prompt.
 - Screenshots: `~/cicada-verify/<x.y.z>/<platform>/{pre-release,post-draft,post-publish}/NN-what.png`. Never under `~/Downloads`, `~/Desktop` or `~/Documents`.
@@ -85,13 +86,14 @@ Smoke check: onboarding, sample meeting, one AI service with a good key, End Mee
 
 ## 3. Check the draft
 
-- The draft's own files over the last published version, on the platforms the plan names (always the Mac): same bundle id / requirement, settings and records kept, the update check doesn't offer the draft. Put the last published Mac app in the VM's `~/backup` first.
+- The draft's own files over the last published version, on the platforms the plan names (always the Mac): same bundle id / requirement, settings and records kept, the update check doesn't offer the draft. Mac: on this Mac, replay the last published updater's steps on the draft zip (SHA-256, `ditto`, bundle id and version, `LSMinimumSystemVersion`, `codesign --verify --deep --strict`, `codesign -d -r-` unchanged), then open it.
 - Any bug: recut. Its Chinese item goes into the now dated `site/changelog.json` entry for this version. `gh release delete v<x.y.z> -R wquguru/cicada --yes`, `git push --delete origin v<x.y.z>`, `git tag -d v<x.y.z>`; commit the fix, re-verify it, run `scripts/release.sh <x.y.z>` again (same version: drafts are never public). If it can't be fixed, leave the draft and report.
 
 ## 4. Publish (only if the gate holds)
 
 - `echo y | scripts/publish-release.sh <x.y.z>`, then `scripts/deploy-site.sh` from the release worktree. Neither commits. `gh api repos/wquguru/cicada/releases/latest -q .tag_name` must be the new tag.
-- Real in-app update from the previous version: on every platform when the updater, installer or signing changed (Mac: the old app from `~/backup` in the VM; Windows: tray dot; Linux: tray; Android: update check), else on the Mac only.
+- iOS from the tag: `ios/scripts/testflight.sh` (build number = commit count), then `ios/tools/beta.py <build>` with an App Manager key (`ASC_KEY_ID`/`ASC_KEY_PATH` of the admin key in `~/.cicada-signing`): it waits for processing, writes What to Test from `site/changelog.json`, adds the build to the Public group and submits it to Beta App Review. Review takes up to a day; the public link keeps serving the last approved build meanwhile.
+- Real in-app update from the previous version: on every platform when the updater, installer or signing changed (Windows: tray dot; Linux: tray; Android: update check). The Mac's real in-app update is skipped while there is no macOS VM: the draft check stands in, and the report says so.
 - If the update is broken: `gh release edit v<prev> --latest`, `gh release edit v<x.y.z> --draft=true`, fix, recut. Once a published version was downloaded, fix in the next patch instead.
 
 ## 5. Report (Chinese)
@@ -103,7 +105,5 @@ Published or draft (if draft, which gate items failed), the release URL, the las
 - Never print a key: pipe it, and clear the clipboard after. The old `ZENMUX_API_KEY` is dead.
 - Production allows 5 new share devices per IP a day, and every machine here shares one exit: reuse a device file already registered (copy it into the app's data) instead of registering new ones.
 - `wrangler deploy` uploads `build/site` too: while a release is a draft, build the site with that version's `date` set to null (not committed), or it shows a version nobody can download.
-- Mac VM: run `sync` before `vm.sh stop`, or writes since boot can be lost (1.6.0 lost a restored data folder). Screenshots there: `screencapture` inside the VM, copied out through `~/VMs/share`. Clicks are 1024×768 pt with origin bottom-left.
 - The notes window is invisible in screenshots but takes clicks: find it with `winpos <pid>` and drag it off, or `notesCapturable`.
-- Don't run `python3` in the Mac VM (it opens the xcode-select installer). A copied app gets translocated: `xattr -dr com.apple.quarantine`.
 - Android emulator reaches the internet only through the host proxy: start it with `-http-proxy http://127.0.0.1:7890`. Ubuntu qemu can freeze on the AI-service dropdown: restart the VM.

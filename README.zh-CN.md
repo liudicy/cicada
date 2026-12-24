@@ -6,13 +6,13 @@
 
 <p align="center">
   任何会议、任何直播，没有语言障碍。<br>
-  听得懂，说得出，记得住。Mac、Windows、Linux 和 Android 上的实时纪要、双语记录、字幕与同声传译。
+  听得懂，说得出，记得住。Mac、Windows、Linux、Android、iPhone 和 iPad 上的实时纪要、双语记录、字幕与同声传译。
 </p>
 
 <p align="center">
   <a href="https://cicada.indaloop.app"><img src="https://img.shields.io/badge/官网-cicada.indaloop.app-E8552B?style=for-the-badge" alt="官网 cicada.indaloop.app" height="36"></a>
   &nbsp;
-  <a href="https://cicada.indaloop.app/download/"><img src="https://img.shields.io/badge/下载-Mac%20·%20Windows%20·%20Linux%20·%20Android-15171C?style=for-the-badge" alt="下载 Mac、Windows、Linux、Android 版" height="36"></a>
+  <a href="https://cicada.indaloop.app/download/"><img src="https://img.shields.io/badge/下载-Mac%20·%20Windows%20·%20Linux%20·%20Android%20·%20iPhone%20·%20iPad-15171C?style=for-the-badge" alt="下载 Mac、Windows、Linux、Android、iPhone 和 iPad 版" height="36"></a>
   &nbsp;
   <a href="https://x.com/wquguru"><img src="https://img.shields.io/badge/关注-@wquguru-000000?style=for-the-badge&logo=x&logoColor=white" alt="在 X 上关注 @wquguru" height="36"></a>
 </p>
@@ -22,6 +22,7 @@
   <img src="https://img.shields.io/badge/Windows-10%202004%2B-black" alt="Windows 10 2004+">
   <img src="https://img.shields.io/badge/Ubuntu-22.04%2B-black" alt="Ubuntu 22.04+">
   <img src="https://img.shields.io/badge/Android-10%2B-black" alt="Android 10+">
+  <img src="https://img.shields.io/badge/iOS-26%2B-black" alt="iOS 26+">
   <img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="Apache-2.0">
 </p>
 
@@ -74,8 +75,9 @@ scripts/package-dev.sh -r               # 出包并发 Release，已装的 Cicad
 | Windows | Windows 10 2004+，x64 / ARM64 | 需 Ling、OpenRouter、ZenMux 等 AI 服务 key，见 [windows/](windows/README.md) |
 | Linux | Ubuntu 22.04 / 24.04 桌面版 | 需 AI 服务 key；纪要窗会被屏幕共享看到，见 [linux/](linux/README.md) |
 | Android | Android 10+ | 需 AI 服务 key；视频与直播字幕、面对面互译，见 [android/](android/README.md) |
+| iPhone / iPad | iOS / iPadOS 26+ | TestFlight 公开测试。本机识别（不填 key 也能用）；用麦克风听现场，也能通过屏幕广播听其他 app；面对面互译，见[下文](#iphone-和-ipad) |
 
-安装包都在 [官网下载页](https://cicada.indaloop.app/download/) 和 [Releases](https://github.com/wquguru/cicada/releases)。四个平台共用版本号和会议记录格式，下面以 Mac 版为例说明功能。
+安装包都在 [官网下载页](https://cicada.indaloop.app/download/) 和 [Releases](https://github.com/wquguru/cicada/releases)。iPhone 和 iPad 版从 [TestFlight](https://testflight.apple.com/join/6qzpqJQf) 安装。各平台共用版本号和会议记录格式，下面以 Mac 版为例说明功能。
 
 ## 主要功能
 
@@ -122,6 +124,8 @@ Mac 上还能在“设置 › 同声传译”打开“不用按键”：听会�
 ## 隐私与权限
 
 **Apple 芯片的 Mac**：录音和语音识别都在本机跑，声音不出电脑。发出去的只有转好的文字（用来翻译和写纪要）。例外：配了 Ling key 用同传时你说的那几句，点了“先用 Ling 听”，或在“设置 › AI 服务”里改成了自建服务，声音才会发给对应服务。不填 API key，实时字幕、翻译、会议记录和同传全部免费。实时纪要、一步语音翻译和声音克隆要填你自己的 Ling（蚂蚁集团大模型服务）API key。开会一小时大概 0.15 到 1 元人民币，Ling 每月送 10 元额度，够用 10 到 50 小时。
+
+**iPhone 和 iPad**：和 Apple 芯片的 Mac 一样，录音和语音识别都在本机跑，发出去的只有转好的文字（用来翻译和写纪要）。不填 key 也有字幕、翻译和会议记录；实时纪要要填 Ling key 或其他 AI 服务。
 
 **Intel 版 Mac、Windows、Linux、Android**：语音识别走云端，必须填 AI 服务 key，声音会分段发给 Ling 的 Ming 或你选的 OpenRouter、ZenMux 等服务。录音和会议记录依然只存本机。
 
@@ -188,16 +192,21 @@ Mac 版用到什么功能才要什么权限，拒了也不耽误别的功能：
 
 需要 Android 10+。下载 `Cicada-<版本>-Android.apk` 安装；Android 15 起第一次开悬浮字幕要先在应用信息里允许受限制的设置。同样自带本机声纹区分说话人、支持“正在听”时实时改错词。微信通话和会议 app 的声音系统不让内录，开外放、改选“面对面”就行。
 
+### iPhone 和 iPad
+
+需要 iOS / iPadOS 26+。目前是公开测试版：先在 App Store 装 TestFlight，再在 iPhone 或 iPad 上打开[邀请链接](https://testflight.apple.com/join/6qzpqJQf)。语音在本机识别，“自动识别”会认出说的是哪种语言。不填 key 也有字幕、翻译和会议记录；实时纪要要填 Ling key，或 OpenRouter、ZenMux、自建服务。
+
+用麦克风听现场，“面对面同声传译”把译文从扬声器念出来（也能免按）。想听别的 app，比如 X Space 或视频，在“声音来源”里选“手机里的声音”并开始屏幕广播；开了回声消除的通话 app 录到的是静音，你自己在 Space 里说的话也听不到。不能往别的 app 里说话。录音和视频可以从“文件”、相册或分享菜单导入。会议记录和 Mac 同一格式，能导出 Markdown、Word、SRT，也能生成分享链接，还能记住人的声音。听的时候会显示在实时活动和灵动岛里，也能用操作按钮、控制中心和 Siri 开始。
+
 ## 路线图
 
 按先后排，想要哪一项欢迎提 Issue。细节见 [docs/ROADMAP.zh-CN.md](docs/ROADMAP.zh-CN.md)。
 
-- **记录我的发言**：开会时持续听麦克风并消除回声，把你直接开口说的话也记进记录和纪要。
 - **Windows 正式签名**：Windows 安装包加上正式签名，不再弹窗拦截（Mac 版已通过公证），AI key 放回系统钥匙串。
 - **其他平台的声纹识别**：Mac 已能记住常开会同事的声音、下次自动认出，Windows、Linux 和 Android 随后跟上。
 - **不用 key 也有纪要**：在支持的 Mac 上用 Apple 本机模型整理纪要。
 - **Android 上架应用商店**：不用再手动装 APK。
-- **iPhone 和 iPad**：先做听会议室、面对面互译和会议记录。
+- **iPhone 和 iPad 上架 App Store**：现在在 TestFlight 公开测试，之后上架 App Store。
 
 ## 卸载
 
@@ -217,7 +226,7 @@ open build/Cicada.app
 scripts/package.sh          # 打包正式版 DMG、zip 和 SHA-256 校验值
 ```
 
-代码架构见 [AGENTS.md](AGENTS.md)，官网源码在 `site/`（由 `scripts/site.py` 生成），更新记录见 [CHANGELOG.md](CHANGELOG.md) 或[官网更新日志](https://cicada.indaloop.app/changelog/)。
+代码架构见 [AGENTS.md](AGENTS.md)。PR 采用 **Issue 先行 / 受邀提交** 机制（请先提 Issue，未经确认的功能或外部 PR 会自动关闭，详见 [CONTRIBUTING.md](CONTRIBUTING.md)）。官网源码在 `site/`（由 `scripts/site.py` 生成），更新记录见 [CHANGELOG.md](CHANGELOG.md) 或[官网更新日志](https://cicada.indaloop.app/changelog/)。
 
 ## 开源协议
 

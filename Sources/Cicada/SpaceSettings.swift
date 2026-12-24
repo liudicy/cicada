@@ -1,7 +1,5 @@
 import SwiftUI
 
-/// Settings › 存储空间: what meetings take on disk, biggest first, with a per-meeting way to
-/// drop just the recordings once the transcript and notes are enough.
 struct SpaceSettingsView: View {
     @ObservedObject var model: AppModel
     @ObservedObject var store: SessionStore
@@ -28,7 +26,6 @@ struct SpaceSettingsView: View {
                             if s.id == store.liveID {
                                 Text(L("正在记录")).font(.system(size: 12)).foregroundStyle(Palette.tertiary)
                             } else if model.proofreading?.id == s.id {
-                                // Its recording is being read slice by slice right now.
                                 Text(L("云端校对中")).font(.system(size: 12)).foregroundStyle(Palette.tertiary)
                             } else if s.hasAudio {
                                 Button { model.deleteAudio(s) } label: {

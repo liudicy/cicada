@@ -1,15 +1,6 @@
 import AVFoundation
 import Foundation
 
-/// Cloud speech recognition for proofreading: after the on-device SpeechAnalyzer finishes a
-/// sentence, its audio goes to an OpenAI-compatible multimodal endpoint (preset: Xiaomi MiMo
-/// ASR) and the returned text replaces the transcript line. The on-device recognizer still drives
-/// the live subtitles and sentence breaks — the cloud pass only makes the record more accurate.
-///
-/// The MiMo preset follows its docs: chat/completions with an `input_audio` part (WAV, base64,
-/// ≤ 10 MB), `asr_options.language` one of auto/zh/en, and the key in an `api-key` header.
-/// Not the shared LingClient: a sentence can cost a second or two and must not hold up
-/// translation or notes, so this runs on its own serial queue with its own key.
 @MainActor
 final class CloudASRClient: ObservableObject {
     static let defaultBase = "https://api.xiaomimimo.com/v1"
@@ -25,8 +16,6 @@ final class CloudASRClient: ObservableObject {
     var key: String? { AIKey.read("asr") }
     var hasKey: Bool { key != nil }
 
-    /// One request at a time, in order; concurrent callers (e.g. `CloudStream` during file
-    /// re-transcription) wait their turn instead of failing with `.busy`.
     private var running = false
     private var waiters: [CheckedContinuation<Void, Never>] = []
 
@@ -51,14 +40,10 @@ final class CloudASRClient: ObservableObject {
 
     func removeKey() { AIKey.remove("asr") }
 
-    /// The sentence's audio (16 kHz mono) and the on-device language guess; returns the cloud
-    /// transcript, or throws (the caller keeps the on-device text).
     func transcribe(samples: [Float], language: String) async throws -> String {
         try await transcribe(wav: Self.wav(samples), language: language)
     }
 
-    /// Same as `transcribe(samples:language:)`, accepting an already-encoded 16 kHz mono WAV
-    /// (used when `FileImporter` re-transcribes a saved meeting through the cloud ASR engine).
     func transcribe(wav: Data, language: String) async throws -> String {
         guard let key else { throw Failure.noKey }
         await acquire()
@@ -76,7 +61,6 @@ final class CloudASRClient: ObservableObject {
         var req = URLRequest(url: baseURL.appendingPathComponent("chat/completions"))
         req.httpMethod = "POST"
         req.timeoutInterval = 30
-        // MiMo's docs use `api-key`; OpenAI-compatible gateways expect the Bearer header. Send both.
         req.setValue(key, forHTTPHeaderField: "api-key")
         req.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -100,7 +84,6 @@ final class CloudASRClient: ObservableObject {
             contentLog("asr: unexpected body: \(String(decoding: data, as: UTF8.self).prefix(300))")
             throw Failure.parse
         }
-        // MiMo answers with a plain string; OpenAI-style gateways may return content parts.
         let text: String
         if let s = message["content"] as? String {
             text = s.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -111,23 +94,18 @@ final class CloudASRClient: ObservableObject {
             contentLog("asr: unexpected body: \(String(decoding: data, as: UTF8.self).prefix(300))")
             throw Failure.parse
         }
-        // Nothing heard (a quiet slice, a breath): keep the on-device text, it is not an error.
         guard !text.isEmpty else { throw Failure.parse }
         debugLog("asr: ok \(Int(Date().timeIntervalSince(started) * 1000)) ms, \(max(0, wav.count - 44) / 32) ms of audio")
         return text
     }
 
-    /// MiMo's asr_options.language; anything it does not know falls back to auto.
     static func asrLanguage(_ locale: String) -> String {
         if locale.hasPrefix("zh") { return "zh" }
         if locale.hasPrefix("en") { return "en" }
         return "auto"
     }
 
-    /// ASR models sometimes invent a list marker ("10.", "1、") that was never said. When the
-    /// on-device text doesn't start with one, drop the cloud's before it enters the record.
     static func stripInventedEnumeration(_ text: String, original: String) -> String {
-        // The marker must be followed by a letter, so decimals like "3.5分" are untouched.
         let pattern = #"^\s*\d{1,2}\s*[.、)）]\s*(?=\p{L})"#
         guard original.range(of: pattern, options: .regularExpression) == nil,
               let r = text.range(of: pattern, options: .regularExpression) else { return text }
@@ -135,9 +113,6 @@ final class CloudASRClient: ObservableObject {
         return stripped.isEmpty ? text : stripped
     }
 
-    /// A slice of a meeting's recording (seconds from the start) as 16 kHz mono floats, for
-    /// proofreading an already-recorded meeting. The file is decoded fresh each call; a slice is
-    /// at most half a minute, so this is cheap.
     static func samples(from url: URL, start: Double, end: Double) throws -> [Float] {
         let file = try AVAudioFile(forReading: url)
         let rate = file.fileFormat.sampleRate
@@ -153,7 +128,6 @@ final class CloudASRClient: ObservableObject {
         return Array(UnsafeBufferPointer(start: d[0], count: Int(out.frameLength)))
     }
 
-    /// 16 kHz mono 16-bit WAV, the same encoding SpeakEngine sends to Ming (SpeakTest.wav).
     static func wav(_ samples: [Float]) -> Data {
         var pcm = Data()
         pcm.reserveCapacity(samples.count * 2)

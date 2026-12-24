@@ -6,13 +6,13 @@
 
 <p align="center">
   どんな会議も、どんな配信も、言葉の壁なく。<br>
-  聞き取れて、話せて、記録に残る。Mac・Windows・Linux・Android で使えるリアルタイムの議事メモ、二か国語の書き起こし、字幕、同時通訳。
+  聞き取れて、話せて、記録に残る。Mac・Windows・Linux・Android・iPhone・iPad で使えるリアルタイムの議事メモ、二か国語の書き起こし、字幕、同時通訳。
 </p>
 
 <p align="center">
   <a href="https://cicada.indaloop.app/ja/"><img src="https://img.shields.io/badge/Website-cicada.indaloop.app-E8552B?style=for-the-badge" alt="Website: cicada.indaloop.app" height="36"></a>
   &nbsp;
-  <a href="https://cicada.indaloop.app/ja/download/"><img src="https://img.shields.io/badge/Download-Mac%20·%20Windows%20·%20Linux%20·%20Android-15171C?style=for-the-badge" alt="Mac・Windows・Linux・Android 版をダウンロード" height="36"></a>
+  <a href="https://cicada.indaloop.app/ja/download/"><img src="https://img.shields.io/badge/Download-Mac%20·%20Windows%20·%20Linux%20·%20Android%20·%20iPhone%20·%20iPad-15171C?style=for-the-badge" alt="Mac・Windows・Linux・Android・iPhone・iPad 版をダウンロード" height="36"></a>
   &nbsp;
   <a href="https://x.com/wquguru"><img src="https://img.shields.io/badge/Follow-@wquguru-000000?style=for-the-badge&logo=x&logoColor=white" alt="X で @wquguru をフォロー" height="36"></a>
 </p>
@@ -22,6 +22,7 @@
   <img src="https://img.shields.io/badge/Windows-10%202004%2B-black" alt="Windows 10 2004+">
   <img src="https://img.shields.io/badge/Ubuntu-22.04%2B-black" alt="Ubuntu 22.04+">
   <img src="https://img.shields.io/badge/Android-10%2B-black" alt="Android 10+">
+  <img src="https://img.shields.io/badge/iOS-26%2B-black" alt="iOS 26+">
   <img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="Apache-2.0">
 </p>
 
@@ -48,8 +49,9 @@
 | Windows | Windows 10 2004 以降、x64 / ARM64 | Ling、OpenRouter、ZenMux などの AI サービスのキーが必要。[windows/](windows/README.md) を参照 |
 | Linux | Ubuntu 22.04 / 24.04 デスクトップ | AI サービスのキーが必要。メモのウィンドウは画面共有に映ります。[linux/](linux/README.md) を参照 |
 | Android | Android 10 以降 | AI サービスのキーが必要。動画や配信の字幕、対面での通訳。[android/](android/README.md) を参照 |
+| iPhone / iPad | iOS / iPadOS 26 以降 | TestFlight で公開ベータ。端末内で認識（キーなしでも利用可）。マイクで会議室を聞き取り、画面ブロードキャストでほかのアプリも聞けます。対面での通訳。[下記](#iphone-と-ipad)を参照 |
 
-インストーラーは[公式サイトのダウンロードページ](https://cicada.indaloop.app/ja/download/)と [Releases](https://github.com/wquguru/cicada/releases) にあります。4 つのプラットフォームはバージョン番号と会議の記録形式を共有しており、以下では Mac 版を例に機能を説明します。
+インストーラーは[公式サイトのダウンロードページ](https://cicada.indaloop.app/ja/download/)と [Releases](https://github.com/wquguru/cicada/releases) にあります。iPhone・iPad 版は [TestFlight](https://testflight.apple.com/join/6qzpqJQf) からインストールします。すべてのプラットフォームはバージョン番号と会議の記録形式を共有しており、以下では Mac 版を例に機能を説明します。
 
 ## 主な機能
 
@@ -96,6 +98,8 @@ Mac では「設定 › 同時通訳」で「キーを押さずに」もオン�
 ## プライバシーと権限
 
 **Apple シリコンの Mac**：録音と音声認識はすべて端末内で動作し、音声は外に出ません。送信されるのは文字起こし済みのテキスト（翻訳とメモ作成用）だけです。例外として、Ling キーを設定して通訳を使う際にあなたが話した発話、「先に Ling で聞く」を選んだ場合、または「設定 › AI サービス」で自前のサービスに変更した場合に限り、音声が対応するサービスに送られます。API キーを入力しなくても、リアルタイム字幕、翻訳、会議の記録、同時通訳はすべて無料です。リアルタイムのメモ、ワンステップの音声翻訳、声のクローンにはあなた自身の Ling（Ant Group の大規模モデルサービス）API キーが必要です。会議 1 時間あたり約 0.15〜1 人民元で、Ling から毎月付与される 10 元の枠で 10〜50 時間使えます。
+
+**iPhone と iPad**：Apple シリコンの Mac と同じく、録音と音声認識は端末内で動作し、送信されるのは文字起こし済みのテキスト（翻訳とメモ作成用）だけです。キーなしでも字幕、翻訳、会議の記録が使えます。リアルタイムのメモには Ling キーかほかの AI サービスが必要です。
 
 **Intel 版 Mac、Windows、Linux、Android**：音声認識はクラウドで行われるため AI サービスのキーが必須で、音声は短く区切って Ling の Ming や選択した OpenRouter、ZenMux などのサービスに送られます。録音と会議の記録は端末内にのみ保存されます。
 
@@ -162,16 +166,21 @@ Ubuntu 22.04 または 24.04 デスクトップ版（x86_64 または arm64）�
 
 Android 10 以降が必要です。`Cicada-<バージョン>-Android.apk` をダウンロードしてインストールします。Android 15 以降で初めてフローティング字幕をオンにするときは、先にアプリ情報で制限付き設定を許可してください。端末内の声紋による話者区別や、「聞き取り中」のリアルタイムな誤字修正にも同様に対応しています。WeChat 通話や会議アプリの音声はシステム上内部録音できないため、スピーカー出力にして「対面」に切り替えてください。
 
+### iPhone と iPad
+
+iOS / iPadOS 26 以降が必要です。現在は公開ベータ版です。App Store で TestFlight を入れてから、iPhone または iPad で[招待リンク](https://testflight.apple.com/join/6qzpqJQf)を開いてください。音声は端末内で認識され、「自動検出」で言語を判別します。キーなしでも字幕、翻訳、会議の記録が使えます。リアルタイムのメモには Ling キー、または OpenRouter、ZenMux、自前のサービスが必要です。
+
+マイクで会議室を聞き取り、「対面で同時通訳」は訳文をスピーカーから読み上げます（ハンズフリーにも対応）。X スペースや動画などほかのアプリの音声を聞くには、「音声の入力元」で「スマホの音声」を選んで画面ブロードキャストを開始します。エコーキャンセルを使う通話アプリは無音になり、スペースで自分が話した内容も入りません。ほかのアプリに向けて話すことはできません。録音や動画は「ファイル」、写真、共有メニューから読み込めます。会議の記録は Mac と同じ形式で、Markdown、Word、SRT への書き出しや共有リンクに対応し、人の声を覚えることもできます。聞き取り中はライブアクティビティと Dynamic Island に表示され、アクションボタン、コントロールセンター、Siri から開始できます。
+
 ## ロードマップ
 
 優先順です。欲しい機能があればぜひ Issue を立ててください。詳細は [docs/ROADMAP.md](docs/ROADMAP.md) をご覧ください。
 
-- **自分の発言の記録**：会議中にマイクを継続して聞き取り、エコーを消去して、そのまま話した内容も記録とメモに残します。
 - **Windows の正式な署名**：Windows のインストーラーに正式な署名を付けて起動時の警告をなくし（Mac 版は公証済み）、AI キーをシステムのキーチェーンに戻します。
 - **他のプラットフォームでの声紋認識**：Mac ではよく会議をする同僚の声を記憶し、次回から自動で判別できるようになりました。Windows、Linux、Android も順次対応します。
 - **キーなしでのメモ作成**：対応する Mac で Apple の端末内モデルを使ってメモを整理します。
 - **Android のアプリストア公開**：APK を手動でインストールする必要をなくします。
-- **iPhone と iPad**：まずは会議室の聞き取り、対面での通訳、会議の記録から対応します。
+- **iPhone と iPad の App Store 公開**：現在は TestFlight で公開ベータ中で、次は App Store で公開します。
 
 ## アンインストール
 
@@ -191,7 +200,7 @@ open build/Cicada.app
 scripts/package.sh          # 打包正式版 DMG、zip 和 SHA-256 校验值
 ```
 
-コードの設計は [AGENTS.md](AGENTS.md) を参照してください。公式サイトのソースは `site/` にあり（`scripts/site.py` で生成）、更新履歴は [CHANGELOG.md](CHANGELOG.md) または[公式サイトの更新履歴](https://cicada.indaloop.app/changelog/)にあります。
+コードの設計は [AGENTS.md](AGENTS.md) を参照してください。PR は **Issue 先行 / 招待制** です（まず Issue を立ててください。事前の合意がない PR は自動で閉じられます。詳細は [CONTRIBUTING.md](CONTRIBUTING.md)）。公式サイトのソースは `site/` にあり（`scripts/site.py` で生成）、更新履歴は [CHANGELOG.md](CHANGELOG.md) または[公式サイトの更新履歴](https://cicada.indaloop.app/changelog/)にあります。
 
 ## ライセンス
 
