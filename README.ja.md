@@ -30,6 +30,8 @@
 
 <p align="center"><a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a></p>
 
+**Cicada MOD（Apple シリコン Mac）** 「設定 → 音声認識」で Qwen 0.6B または 1.7B をダウンロードまたは読み込み、Qwen の字幕か Apple の字幕と Qwen の記録補正を選べます。録音の再文字起こしとローカル校正にも対応します。
+
 > [!WARNING]
 > **お知らせ**: Cicada はいかなる暗号資産・トークン・NFT とも無関係です。コインを発行したことはなく、今後も発行しません。
 

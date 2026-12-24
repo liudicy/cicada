@@ -36,6 +36,7 @@
 
 ## Fork additions
 
+- **Local Qwen ASR on Apple silicon Macs**. In Settings → Speech recognition, download or import a 0.6B or 1.7B model. Choose Qwen for live captions or Apple + Qwen for local transcript correction. [Build and test](mod/Qwen/README.md).
 - **Cloud ASR proofreading**: preset for Xiaomi MiMo (about ¥0.5/hr, or any OpenAI-compatible audio endpoint), proofreading each sentence during recording and offering post-meeting full proofreading on the Transcript tab; notes automatically regenerate when proofreading changes the transcript.
 - **One-click notes regeneration**: a Regenerate button on finished meetings' Notes tab rewrites the full notes from the current transcript (confirming first if you edited them by hand).
 - **Delete recordings & Storage settings**: delete a finished meeting's recording on the Transcript tab to reclaim disk space while keeping the transcript and notes, and inspect per-meeting usage under Settings › Storage.

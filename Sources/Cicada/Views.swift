@@ -845,6 +845,9 @@ struct MainWindowView: View {
             model.importFiles(files)
             return true
         } isTargeted: { dropping = $0 }
+        .alert(L("Qwen 识别失败，请检查模型或录音"), isPresented: $importer.qwenFailed) {
+            Button("好", role: .cancel) {}
+        }
         .overlay { if dropping { ImportDropOverlay() } }
         .onChange(of: current?.id, initial: true) { _, _ in loadPlayer() }
         .onChange(of: query) { _, _ in showMatches() }
@@ -1040,7 +1043,7 @@ struct MainWindowView: View {
                 Button(s.notes?.isEmpty ?? true ? "生成纪要" : "重新整理纪要") { model.notes.generate(for: s.id) }
                     .disabled(model.notes.generatingID == s.id)
             }
-            if s.hasAudio, !live, !working(s) {
+            if canRetranscribe(s), !live, !working(s) {
                 Menu("重新转写") { retranscribeMenuItems(s) }
             }
             if s.renamed ?? !s.title.hasPrefix("会议 "), s.notes?.title != nil {
@@ -1212,7 +1215,7 @@ struct MainWindowView: View {
                     if let p = model.proofreading, p.id == s.id {
                         HStack(spacing: 5) {
                             Spinner()
-                            Text(L("云端校对中 \(p.done)/\(p.total)")).font(.system(size: 13)).foregroundStyle(Palette.secondary)
+                            Text(L("校对中 \(p.done)/\(p.total)")).font(.system(size: 13)).foregroundStyle(Palette.secondary)
                                 .lineLimit(1)
                         }
                         .fixedSize()
@@ -1310,7 +1313,7 @@ struct MainWindowView: View {
             .fixedSize()
             .disabled((s.lines.isEmpty && (s.notes?.isEmpty ?? true)) || store.liveID == s.id || importer.status(of: s) != nil)
             .sheet(item: $sharing) { shared in ShareSheet(session: shared) { sharing = nil } }
-            if s.hasAudio, store.liveID != s.id, importer.status(of: s) == nil {
+            if canRetranscribe(s), store.liveID != s.id, importer.status(of: s) == nil {
                 Menu { retranscribeMenuItems(s) } label: {
                     Text("重新转写").font(.system(size: 13)).foregroundStyle(Palette.secondary)
                 }
@@ -1333,8 +1336,16 @@ struct MainWindowView: View {
         }
     }
 
+    private func canRetranscribe(_ s: Session) -> Bool {
+        guard model.proofreading?.id != s.id else { return false }
+        return s.hasAudio || (QwenModel.available && s.sourcePath.map { FileManager.default.isReadableFile(atPath: $0) } == true)
+    }
+
     @ViewBuilder
     private func retranscribeMenuItems(_ s: Session) -> some View {
+        if model.canProofreadLocally(s) {
+            Button("Qwen 本地校对（保留时间轴与说话人）") { model.proofreadSession(s.id, local: true) }
+        }
         if model.canProofread(s) {
             Button("云端校对（保留时间轴与说话人）") { model.proofreadSession(s.id) }
             Divider()
@@ -1343,6 +1354,16 @@ struct MainWindowView: View {
             Menu("用本机引擎重转") {
                 ForEach(sourceLanguages, id: \.locale) { lang in
                     Button(lang.name) { importer.retry(s.id, lang: lang, engine: .local) }
+                }
+            }
+        }
+        if QwenModel.available {
+            ForEach(QwenModel.allCases.filter(\.installed), id: \.self) { size in
+                Menu("Qwen " + size.rawValue) {
+                    Button("自动检测") { importer.retry(s.id, engine: .qwen(size), detect: true) }
+                    ForEach(sourceLanguages, id: \.locale) { lang in
+                        Button(lang.name) { importer.retry(s.id, lang: lang, engine: .qwen(size)) }
+                    }
                 }
             }
         }

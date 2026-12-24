@@ -40,6 +40,10 @@ ICON_FLAGS=()
 "$HOST_BIN/CicadaIcon" ${ICON_FLAGS[@]+"${ICON_FLAGS[@]}"} "$ICONSET"
 iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
 
+if [[ "$ARCH" == arm64 && "${RELEASE:-}" != 1 && "${MOD_QWEN:-0}" == 1 ]]; then
+  scripts/qwen.sh "$APP"
+fi
+
 ID=$(/usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" "$PLIST")
 SIGN_FLAGS=(--sign -)
 if [[ -n "${SIGN_IDENTITY:-}" ]]; then

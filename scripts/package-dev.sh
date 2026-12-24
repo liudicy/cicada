@@ -35,7 +35,7 @@ done
 [[ -n "$TAG" && $RELEASE -eq 0 ]] && { echo "A tag only makes sense with -r." >&2; exit 1; }
 
 [[ -d /Applications/Xcode.app ]] && export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
-scripts/build.sh
+MOD_QWEN="${MOD_QWEN:-1}" scripts/build.sh
 APP=build/Cicada.app
 PLIST="$APP/Contents/Info.plist"
 ID=$(/usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" "$PLIST")
@@ -99,6 +99,12 @@ command -v gh >/dev/null || { echo "gh not found; upload the files in build/ by 
 
 git push origin main
 NOTES=$(cat <<EOF
+## 本地语音识别
+
+在「设置 → 语音识别」从魔搭社区或 Hugging Face 下载 Qwen3-ASR 0.6B 或 1.7B 的 MLX 4bit 模型，也可以直接导入已有的模型文件夹。安装包不含权重。
+
+选择 Qwen 生成实时字幕，或选择 Apple + Qwen 由 Apple 出字幕、Qwen 校准记录。默认模式沿用原设置。录音支持 Qwen 重新转写和本地校对。翻译、AI 纪要和云端校对仍按各自设置运行。
+
 ## 这是什么
 
 个人 fork 的打包版，基于上游 v${VERSION}，额外包含：云端语音识别校对（预置小米 MiMo）、StepFun Plan 预设服务、重新转写支持切换本机/云端 ASR 引擎与云端校对、纪要一键重新整理、删除录音与存储空间页、侧栏「开始听」三入口布局。现场会议、导入录音、自定义模型服务商、纪要原地编辑已并入上游官方实现。

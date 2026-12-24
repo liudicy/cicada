@@ -7,6 +7,12 @@
     "image": null,
     "items": [
       {
+        "kind": "new",
+        "platforms": ["mac"],
+        "title": "Cicada MOD 支持 Qwen 本地语音识别。",
+        "text": "Apple 芯片 Mac 可从魔搭社区、Hugging Face 下载或从本地导入 0.6B、1.7B 模型，用于实时字幕、校准 Apple 文字记录、录音转写和会后校对。"
+      },
+      {
         "kind": "fixed",
         "platforms": [
           "mac",

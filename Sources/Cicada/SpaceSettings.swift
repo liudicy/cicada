@@ -17,6 +17,14 @@ struct SpaceSettingsView: View {
                         .font(.system(size: 12)).foregroundStyle(Palette.secondary)
                 }
             }
+            if QwenModel.available {
+                SettingsCard {
+                    SettingsRow(title: "Qwen ASR", divider: false) {
+                        Text(sizeText(QwenModel.allCases.filter(\.installed).reduce(0) { $0 + $1.bytes }))
+                        Button("语音识别") { model.settingsSection = .recognition }
+                    }
+                }
+            }
             if !meetings.isEmpty {
                 SettingsCard {
                     ForEach(Array(meetings.enumerated()), id: \.element.id) { i, s in
@@ -26,7 +34,7 @@ struct SpaceSettingsView: View {
                             if s.id == store.liveID {
                                 Text(L("正在记录")).font(.system(size: 12)).foregroundStyle(Palette.tertiary)
                             } else if model.proofreading?.id == s.id {
-                                Text(L("云端校对中")).font(.system(size: 12)).foregroundStyle(Palette.tertiary)
+                                Text(L("校对中")).font(.system(size: 12)).foregroundStyle(Palette.tertiary)
                             } else if s.hasAudio {
                                 Button { model.deleteAudio(s) } label: {
                                     Text(L("删除录音")).font(.system(size: 12, weight: .semibold)).foregroundStyle(.white)

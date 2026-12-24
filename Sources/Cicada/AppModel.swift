@@ -694,7 +694,26 @@ final class AppModel: ObservableObject {
         refresh()
     }
 
+    private var drainingQwen = false
+
     func stop(endedAt: Date? = nil) {
+        guard !drainingQwen else { return }
+        if listen.needsQwenDrain || roomListen.needsQwenDrain {
+            drainingQwen = true
+            let end = endedAt ?? Date()
+            Task {
+                async let main: Void = listen.drainQwen()
+                async let room: Void = roomListen.drainQwen()
+                _ = await (main, room)
+                drainingQwen = false
+                completeStop(endedAt: end)
+            }
+            return
+        }
+        completeStop(endedAt: endedAt)
+    }
+
+    private func completeStop(endedAt: Date?) {
         autoEnded = false
         endWatch = nil
         setEnding(nil)
@@ -1810,9 +1829,23 @@ final class AppModel: ObservableObject {
             && s.lines.contains { $0.speaker == "them" }
     }
 
-    func proofreadSession(_ id: String) {
-        guard let s = store.session(id), canProofread(s) else { return }
-        let url = store.systemAudioURL(id)
+    func canProofreadLocally(_ s: Session) -> Bool {
+        QwenModel.available && QwenModel.selected.installed && s.id != store.liveID && proofreading == nil
+            && importer.status(of: s) == nil && s.lines.contains { $0.speaker == "them" }
+            && localAudio(s) != nil
+    }
+
+    private func localAudio(_ s: Session, room: Bool = false) -> URL? {
+        let tracks = room ? [store.roomAudioURL(s.id), store.systemAudioURL(s.id)] : [store.systemAudioURL(s.id), store.roomAudioURL(s.id)]
+        return ([s.sourcePath.map { URL(fileURLWithPath: $0) }] + tracks)
+            .compactMap { $0 }.first { FileManager.default.isReadableFile(atPath: $0.path) }
+    }
+
+    func proofreadSession(_ id: String, local: Bool = false) {
+        guard let s = store.session(id), local ? canProofreadLocally(s) : canProofread(s) else { return }
+        let size = QwenModel.selected
+        guard let url = local ? localAudio(s) : store.systemAudioURL(id) else { return }
+        if local, store.backupTranscript(id) == nil { importer.qwenFailed = true; return }
         let them = s.lines.filter { $0.speaker == "them" }
         proofreading = (id, 0, them.count)
         debugLog("asr: session \(id) proofreading \(them.count) lines")
@@ -1829,18 +1862,29 @@ final class AppModel: ObservableObject {
                     let nextStart = (i + 1 < them.count ? them[i + 1].audioStart : nil) ?? .infinity
                     end = min(b + 0.35, max(b, nextStart - 0.05), a + 30)
                 } else {
-                    let next = i + 1 < them.count ? them[i + 1].t : line.t + 6
+                    let fallback = local ? min(line.t + 30, s.endedAt?.timeIntervalSince(s.startedAt) ?? line.t + 6) : line.t + 6
+                    let next = i + 1 < them.count ? them[i + 1].t : fallback
                     start = line.t
                     end = min(next, line.t + 30)
                 }
+                let track = local && line.via == "room" ? localAudio(s, room: true) ?? url : url
                 guard end - start > 0.4,
-                      let samples = try? CloudASRClient.samples(from: url, start: start, end: end),
+                      let samples = try? CloudASRClient.samples(from: track, start: start, end: end),
                       !samples.isEmpty else { continue }
                 let text: String
                 do {
-                    let heard = try await proofreadAudio(samples: samples, language: line.srcLang)
+                    let heard: String
+                    if local {
+                        heard = try await QwenWorker.shared.recognize(size, samples: Array(samples.prefix(480000)), code: line.srcLang).text
+                    } else {
+                        heard = try await proofreadAudio(samples: samples, language: line.srcLang)
+                    }
                     text = CloudASRClient.stripInventedEnumeration(heard, original: line.src)
                 } catch {
+                    if local {
+                        importer.qwenFailed = true
+                        break
+                    }
                     debugLog("asr: \(line.id) failed: \(error)")
                     continue
                 }
@@ -2631,6 +2675,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
         model.installDebugControl()
         UNUserNotificationCenter.current().delegate = self
         installDeviceListener()
+        if DevBuild.isDev && ProcessInfo.processInfo.environment["CICADA_DEBUG_IDLE"] == "1" { return }
         Task { await model.launch() }
         model.updates.start()
     }

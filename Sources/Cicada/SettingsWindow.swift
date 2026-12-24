@@ -3,11 +3,12 @@ import Carbon.HIToolbox
 import SwiftUI
 
 enum SettingsSection: String, CaseIterable, Identifiable {
-    case overlay, language, words, speak, records, space, ai, diagnostics
+    case overlay, language, recognition, words, speak, records, space, ai, diagnostics
     var id: String { rawValue }
     var title: String {
         switch self {
         case .overlay: L("显示")
+        case .recognition: L("语音识别")
         case .language: L("语言")
         case .words: L("词表")
         case .speak: L("同声传译")
@@ -20,6 +21,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
     var icon: String {
         switch self {
         case .overlay: "captions.bubble"
+        case .recognition: "waveform"
         case .language: "globe"
         case .words: "character.book.closed"
         case .speak: "mic"
@@ -420,6 +422,7 @@ struct SettingsView: View {
             switch model.settingsSection {
             case .speak: speak
             case .overlay: overlay
+            case .recognition: QwenSettings(model: model, importer: model.importer)
             case .language: LanguageSettings(model: model, settings: settings)
             case .words: WordListSettings(model: model, settings: settings, vocabulary: model.vocabulary, ling: model.ling)
             case .records: records
@@ -434,7 +437,7 @@ struct SettingsView: View {
 
     private var sidebar: some View {
         VStack(alignment: .leading, spacing: 2) {
-            ForEach(SettingsSection.allCases.filter { $0 != .diagnostics || settings.diagnostics }) { s in
+            ForEach(SettingsSection.allCases.filter { ($0 != .recognition || QwenModel.enabled) && ($0 != .diagnostics || settings.diagnostics) }) { s in
                 let on = s == model.settingsSection
                 if s == .diagnostics {
                     Rectangle().fill(Palette.line).frame(height: 1).padding(.horizontal, 10).padding(.vertical, 6)
@@ -444,7 +447,8 @@ struct SettingsView: View {
                         Image(systemName: s.icon).font(.system(size: 13))
                             .foregroundStyle(on ? Palette.accent : Palette.secondary).frame(width: 18)
                         Text(s.title).font(.system(size: 13, weight: on ? .semibold : .regular)).foregroundStyle(Palette.ink)
-                        Spacer()
+                            .lineLimit(1).minimumScaleFactor(0.85)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         if s == .speak && settings.speakEnabled && model.virtualMic == nil {
                             Circle().fill(Palette.accent).frame(width: 6, height: 6)
                         }

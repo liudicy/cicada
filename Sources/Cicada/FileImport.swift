@@ -24,6 +24,25 @@ final class FileImporter: ObservableObject {
         case auto
         case local
         case cloud
+        #if !CICADA_IOS
+        case qwen(QwenModel)
+        #endif
+
+        var resolved: Engine {
+            #if !CICADA_IOS
+            if self == .auto, QwenModel.enabled {
+                if QwenModel.mode.usesQwen { return .qwen(.selected) }
+                if QwenModel.mode == .apple { return .local }
+            }
+            #endif
+            return self
+        }
+        var usesQwen: Bool {
+            #if !CICADA_IOS
+            if case .qwen = self { return true }
+            #endif
+            return false
+        }
     }
 
     struct Job: Equatable {
@@ -31,6 +50,7 @@ final class FileImporter: ObservableObject {
         let url: URL
         var lang: Lang? = nil
         var engine: Engine = .auto
+        var detect = false
     }
 
     enum Phase: Equatable {
@@ -45,6 +65,10 @@ final class FileImporter: ObservableObject {
     @Published private(set) var toTranslate = 0
     @Published private(set) var untranslated = 0
 
+    #if !CICADA_IOS
+    var qwenWorker = QwenWorker.shared
+    #endif
+    @Published var qwenFailed = false
     var hearFailures = 0
 
     var onFinished: ((_ sessionID: String) -> Void)?
@@ -82,7 +106,7 @@ final class FileImporter: ObservableObject {
         for url in urls where Self.importable(url) {
             let (date, length) = await Self.facts(url)
             let s = store.beginImport(file: url, recordedAt: date, duration: length)
-            queue.append(Job(id: s.id, url: url))
+            queue.append(Job(id: s.id, url: url, engine: Engine.auto.resolved))
             ids.append(s.id)
             debugLog("import: queued \(s.id) (\(Int(length)) s)")
         }
@@ -90,7 +114,7 @@ final class FileImporter: ObservableObject {
         return ids
     }
 
-    func retry(_ id: String, lang: Lang? = nil, engine: Engine = .auto) {
+    func retry(_ id: String, lang: Lang? = nil, engine: Engine = .auto, detect: Bool = false) {
         guard let s = store.session(id), current?.id != id, !queue.contains(where: { $0.id == id }) else { return }
         let candidates = [s.sourcePath.map { URL(fileURLWithPath: $0) },
                           store.systemAudioURL(id), store.micAudioURL(id), store.roomAudioURL(id)].compactMap { $0 }
@@ -98,9 +122,12 @@ final class FileImporter: ObservableObject {
             debugLog("retry: \(id) has no readable recording")
             return
         }
-        if !s.lines.isEmpty || s.notes != nil { store.backupTranscript(id) }
-        store.restartImport(id)
-        queue.append(Job(id: id, url: url, lang: lang, engine: engine))
+        let engine = engine.resolved
+        if !engine.usesQwen {
+            if !s.lines.isEmpty || s.notes != nil { store.backupTranscript(id) }
+            store.restartImport(id)
+        }
+        queue.append(Job(id: id, url: url, lang: lang, engine: engine, detect: detect))
         next()
     }
 
@@ -158,6 +185,7 @@ final class FileImporter: ObservableObject {
             defer { if gotAccess { job.url.stopAccessingSecurityScopedResource() } }
             duration = try await Task.detached(priority: .userInitiated) { try await Self.extractAudio(job.url, to: pcm) }.value
         } catch {
+            if job.engine.usesQwen && !Task.isCancelled { qwenFailed = true }
             debugLog("import: \(job.id) can't read the file: \(error)")
             return
         }
@@ -167,10 +195,13 @@ final class FileImporter: ObservableObject {
         let useCloud: Bool = switch job.engine {
         case .local: Recognition.cloudOnly
         case .cloud: true
+        #if !CICADA_IOS
+        case .qwen: false
+        #endif
         case .auto: Recognition.cloudOnly || translator.ling.transcribes
         }
-        let named = job.lang ?? sourceLanguages.first { $0.locale == settings.importLanguage }
-        if useCloud { lang = named ?? lastLanguage } else if job.lang == nil { lang = await language(of: pcm) }
+        let named = job.detect ? nil : job.lang ?? sourceLanguages.first { $0.locale == settings.importLanguage }
+        if useCloud || job.engine.usesQwen { lang = named ?? lastLanguage } else if job.lang == nil { lang = await language(of: pcm) }
         guard !Task.isCancelled else { return }
         let target = settings.resolvedTarget(source: lang.code)
         debugLog("import: \(job.id) \(lang.locale) → \(target) cloud=\(useCloud)")
@@ -182,7 +213,7 @@ final class FileImporter: ObservableObject {
         let heardTarget = settings.resolvedTarget(source: named?.code)
 
         do {
-            if !useCloud, await Recognition.status(lang.locale) != .installed {
+            if !job.engine.usesQwen, !useCloud, await Recognition.status(lang.locale) != .installed {
                 try await Recognition.install(lang.locale) { _ in self.phase = .downloading(lang.name) }
             }
             guard !Task.isCancelled else { return }
@@ -208,7 +239,20 @@ final class FileImporter: ObservableObject {
                     voices?.tag(line.id, from: line.t, to: k + 1 < sentences.count ? sentences[k + 1].t : end)
                 }
             }
-            if !Recognition.legacy, !useCloud, Recognition.host == nil, #available(macOS 26, *) {
+            if job.engine.usesQwen {
+                #if !CICADA_IOS
+                guard case .qwen(let size) = job.engine else { return }
+                let pieces = try await QwenFile.transcribe(pcm, size: size, code: named?.code, worker: qwenWorker) { self.heard = $0 }
+                guard !Task.isCancelled, let session = store.session(job.id) else { return }
+                if !session.lines.isEmpty || session.notes != nil {
+                    guard store.backupTranscript(job.id) != nil else { throw QwenError.invalid }
+                }
+                store.restartImport(job.id)
+                for piece in pieces {
+                    add(Self.sentences(Self.words(piece), start: piece.start), piece.end, piece.language, nil)
+                }
+                #endif
+            } else if !Recognition.legacy, !useCloud, Recognition.host == nil, #available(macOS 26, *) {
                 let transcriber = SpeechTranscriber(locale: Locale(identifier: lang.locale), transcriptionOptions: [],
                                                     reportingOptions: [], attributeOptions: [.audioTimeRange])
                 let file = try AVAudioFile(forReading: pcm)
@@ -242,6 +286,7 @@ final class FileImporter: ObservableObject {
             debugLog(String(format: "import: %@ done, %d lines from %.0f s of audio in %.0f s", job.id, n, duration, Date().timeIntervalSince(started)))
             onFinished?(job.id)
         } catch {
+            if job.engine.usesQwen && !Task.isCancelled { qwenFailed = true }
             debugLog("import: \(job.id) failed: \(error)")
         }
     }

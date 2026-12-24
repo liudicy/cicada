@@ -69,8 +69,10 @@ final class ListenEngine {
     private var cloud: CloudSession?
     var cloudListening: Bool { cloud != nil }
     private var serverFellBack = false
+    private var asrMode = QwenMode.automatic
+    private var asrSize = QwenModel.large
     var serverHears: Bool {
-        Recognition.serverPreferred && !serverFellBack && translator?.ling.transcribes == true
+        asrMode == .automatic && Recognition.serverPreferred && !serverFellBack && translator?.ling.transcribes == true
     }
     private(set) var cloudBack: (name: String, at: Date)?
     var cloudService: String? {
@@ -107,7 +109,7 @@ final class ListenEngine {
     private var unconfirmed: [(seg: Segment, at: Date, duration: Double)] = []
     private var recordable: Bool {
         sourceMode != .auto || detection.settledEnough
-            || legacySingleLanguage || cloudListening
+            || legacySingleLanguage || cloudListening || asrMode == .qwen
             || role == .room
     }
     private var legacySingleLanguage: Bool { Recognition.legacy && candidates.count < 2 }
@@ -211,7 +213,8 @@ final class ListenEngine {
     }
 
     private func fetchSecondModel(besides starting: Lang? = nil) {
-        guard !Recognition.cloudOnly, sourceMode == .auto, fetchingModel == nil, candidates.count < 2 else { return }
+        if !isRunning, QwenModel.enabled, QwenModel.mode == .qwen { return }
+        guard asrMode != .qwen, !Recognition.cloudOnly, sourceMode == .auto, fetchingModel == nil, candidates.count < 2 else { return }
         let last = UserDefaults.standard.string(forKey: "lastDetected")
         let busy = starting ?? (isRunning ? activeLang : nil)
         guard let lang = likelySourceLanguages(last: last, systemLanguages: systemLanguages).first(where: {
@@ -264,11 +267,17 @@ final class ListenEngine {
 
     func start() {
         guard !isRunning else { return }
-        guard Recognition.isAvailable else {
+        asrMode = QwenModel.enabled ? QwenModel.mode : .automatic
+        asrSize = QwenModel.selected
+        guard !asrMode.usesQwen || (QwenModel.available && asrSize.installed) else {
+            setStatus(L("请先安装 Qwen 模型"))
+            return
+        }
+        guard asrMode == .qwen || Recognition.isAvailable else {
             setStatus(L("此 Mac 不支持本机语音识别"))
             return
         }
-        guard !Recognition.authorizationDenied else {
+        guard asrMode == .qwen || !Recognition.authorizationDenied else {
             setStatus(Recognition.notAllowed.localizedDescription)
             return
         }
@@ -320,6 +329,18 @@ final class ListenEngine {
     }
 
     private(set) var heardSpeech = false
+
+    var needsQwenDrain: Bool { recognizer is QwenStream }
+
+    func drainQwen() async {
+        guard let stream = recognizer as? QwenStream else { return }
+        audioTap?.stop()
+        audioTap = nil
+        router.detach()
+        let results = resultsTask
+        await stream.finish()
+        await results?.value
+    }
 
     func stop() {
         flushCarry()
@@ -510,6 +531,9 @@ final class ListenEngine {
     func sourceModeChanged() {
         detection.modeChanged()
         updateHold()
+        if isRunning, asrMode == .qwen, sourceMode == .auto, let lang = activeLang {
+            Task { await switchTranscriber(to: lang) }
+        }
         if isRunning, case .fixed(let lang) = sourceMode {
             if lang == activeLang { flushUnconfirmed() }
             Task { await switchTranscriber(to: lang) }
@@ -525,7 +549,11 @@ final class ListenEngine {
 
     func redetect() {
         guard isRunning, sourceMode == .auto else { return }
-        detection.redetect()
+        if asrMode == .qwen {
+            detection.setConfirmed(true)
+        } else {
+            detection.redetect()
+        }
         updateHold()
         onStateChange?()
     }
@@ -594,7 +622,7 @@ final class ListenEngine {
 
         do {
             do {
-                try await ensureModel(for: lang)
+                if asrMode != .qwen { try await ensureModel(for: lang) }
             } catch where sourceMode == .auto && previous != nil && previous != lang {
                 debugLog("model for \(lang.locale) unavailable, back to \(previous!.locale): \(error)")
                 if await modelFailed(lang, error, picked: true) {
@@ -619,13 +647,25 @@ final class ListenEngine {
                 return
             }
             guard isRunning, gen == generation else { return }
-            let stream = try await Recognition.start(lang.locale, drafts: true, confidence: true)
+            let stream: RecognitionStream
+            if asrMode == .qwen {
+                stream = QwenStream(size: asrSize, code: sourceMode == .auto ? nil : lang.code, drafts: true)
+                detection.setConfirmed(true)
+            } else {
+                stream = try await Recognition.start(lang.locale, drafts: true, confidence: true)
+            }
             guard isRunning, gen == generation else {
                 await stream.cancel()
                 return
             }
             var listening: RecognitionStream = stream
-            if let record = try? await Recognition.startRecord(lang.locale, format: stream.format) {
+            let second: RecordHearing?
+            switch asrMode {
+            case .automatic, .apple: second = try? await Recognition.startRecord(lang.locale, format: stream.format)
+            case .hybrid: second = QwenStream(size: asrSize, code: lang.code, drafts: false)
+            case .qwen: second = nil
+            }
+            if let record = second {
                 guard isRunning, gen == generation else {
                     await stream.cancel()
                     await record.cancel()
@@ -658,6 +698,10 @@ final class ListenEngine {
 
     private func recognitionFailed(_ error: Error, generation gen: Int) {
         guard gen == generation, isRunning else { return }
+        if error is QwenError, asrMode == .qwen {
+            setStatus(L("Qwen 识别失败，请检查模型或录音"))
+            return
+        }
         debugLog("recognition error: \(error)")
         failureStreak += 1
         var delay = min(30.0, 2.0 * pow(2.0, Double(failureStreak - 1)))
@@ -711,6 +755,10 @@ final class ListenEngine {
             volatileEpoch += 1
             guard text.contains(where: \.isLetter) else { renderSubtitles(); return }
             if cloudListening, let code = result.language { cloudHeard(code) }
+            if asrMode == .qwen, sourceMode == .auto, let detected = sourceLanguages.first(where: { $0.code == result.language }) {
+                activeLang = detected
+                if role == .main { UserDefaults.standard.set(detected.locale, forKey: "lastDetected") }
+            }
             let conf = result.confidence ?? 1
             let given = translationOff() || result.translation == text && result.language != resolvedTarget ? nil : result.translation
             let provisional = given ?? (volatileTranslation.isEmpty ? nil : volatileTranslation)
@@ -809,7 +857,7 @@ final class ListenEngine {
     }
 
     private func maybeDetectLanguage() {
-        guard isRunning, sourceMode == .auto, !detecting, !legacySingleLanguage, !cloudListening,
+        guard asrMode != .qwen, isRunning, sourceMode == .auto, !detecting, !legacySingleLanguage, !cloudListening,
               candidates.count >= 2 || (!languageConfirmed && candidates.first == activeLang && activeLang != nil) else { return }
         var stats = router.stats(window: 6)
         if stats.recentVoiced < 2.5, Date().timeIntervalSince(lastWordsAt) < 2 {
@@ -1248,6 +1296,9 @@ final class ListenEngine {
                     self.settled(self.refiner!.heard(sentence.runs, through: sentence.through))
                 }
             } catch {
+                if error is QwenError, let self, self.isRunning, gen == self.refinerGen {
+                    self.setStatus(L("Qwen 校准失败，保留 Apple 原文"))
+                }
                 debugLog("record track: \(error)")
             }
             guard let self, gen == self.refinerGen, self.refiner != nil else { return }
@@ -1301,7 +1352,7 @@ final class ListenEngine {
     }
 
     private func maybeCutSentence() {
-        guard isRunning, !cutting, let recognizer, !volatileText.isEmpty, volatileText != lastCut,
+        guard asrMode != .qwen, isRunning, !cutting, let recognizer, !volatileText.isEmpty, volatileText != lastCut,
               (pendingSplit == nil && !cutAsked) || Date().timeIntervalSince(cutAskedAt) > 2 else { return }
         let cjk = joiner(for: activeLang?.code ?? "") == ""
         let long = cjk ? volatileText.count >= 24 : volatileText.split(separator: " ").count >= 10
