@@ -37,11 +37,13 @@
 ## Fork additions
 
 - **Local Qwen ASR on Apple silicon Macs**. In Settings → Speech recognition, download or import a 0.6B or 1.7B model. Choose Qwen for live captions or Apple + Qwen for local transcript correction. [Build and test](mod/Qwen/README.md).
-- **Cloud ASR proofreading**: preset for Xiaomi MiMo (about ¥0.5/hr, or any OpenAI-compatible audio endpoint), proofreading each sentence during recording and offering post-meeting full proofreading on the Transcript tab; notes automatically regenerate when proofreading changes the transcript.
+- **Cloud ASR proofreading**: preset for Xiaomi MiMo (about ¥0.5/hr, or any OpenAI-compatible audio endpoint), proofreading each sentence during recording and offering post-meeting proofreading under More (…) → Transcribe Again; notes automatically regenerate when proofreading changes the transcript.
 - **One-click notes regeneration**: a Regenerate button on finished meetings' Notes tab rewrites the full notes from the current transcript (confirming first if you edited them by hand).
-- **Delete recordings & Storage settings**: delete a finished meeting's recording on the Transcript tab to reclaim disk space while keeping the transcript and notes, and inspect per-meeting usage under Settings › Storage.
-- **Main window layout**: three start actions (Online meeting, Room meeting, Import recording) in the sidebar (greyed out while busy), Settings moved to the bottom of the sidebar, and the top toolbar shown only during an active meeting.
+- **Delete recordings & Storage settings**: choose More (…) → Delete recording to reclaim disk space while keeping the transcript and notes, and inspect per-meeting usage under Settings › Storage.
+- **Main window layout**: Share and More (…) sit beside the meeting date. More contains copy, export, retranscription and recording deletion. The Transcript tab keeps translation, read-aloud and display controls together. Three start actions (Online meeting, Room meeting, Import recording) in the sidebar (greyed out while busy), Settings moved to the bottom of the sidebar, and the top toolbar shown only during an active meeting.
 - **Auto-updates for packaged dev builds**: packaged releases carry a fork version number and check this fork's Releases for in-place updates (preserving permissions and records); local `build.sh` builds do not prompt.
+
+The Mac app uses [Lucide](https://lucide.dev/) line icons ([license](Resources/Lucide/LICENSE.txt)).
 
 > Room meetings, recording import, custom AI providers, and in-place notes editing—previously added in this fork—are now shipped upstream (v1.1.0–v1.10.0), and this fork uses upstream's implementations.
 

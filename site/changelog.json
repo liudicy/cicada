@@ -7,6 +7,18 @@
     "image": null,
     "items": [
       {
+        "kind": "improved",
+        "platforms": ["mac"],
+        "title": "Cicada MOD 统一了 Mac 版的图标。",
+        "text": "会议记录、侧栏、实时笔记和设置等页面改用 Lucide 线性图标，同一排按钮的图标大小和线条粗细更一致。"
+      },
+      {
+        "kind": "improved",
+        "platforms": ["mac"],
+        "title": "Cicada MOD 的会议记录页精简了右上角的按钮。",
+        "text": "日期旁保留分享和更多（…）。复制、导出、重新转写和删除录音收进更多菜单，翻译、朗读和双语切换留在文字记录页。窄窗口会自动收起按钮文字，避免遮住正文。"
+      },
+      {
         "kind": "new",
         "platforms": ["mac"],
         "title": "Cicada MOD 支持 Qwen 本地语音识别。",

@@ -229,7 +229,7 @@ struct SampleCallCard: View {
                 Spacer()
                 if sample.played && !sample.playing {
                     Button(action: play) {
-                        Label("重播", systemImage: "arrow.counterclockwise").font(.system(size: 11))
+                        Label { Text("重播") } icon: { LineIcon(.rotateCcw) }.font(.system(size: 11))
                             .foregroundStyle(.white.opacity(0.85))
                             .padding(.horizontal, 8).padding(.vertical, 2)
                             .background(RoundedRectangle(cornerRadius: 6).fill(.white.opacity(0.12)))
@@ -294,7 +294,7 @@ struct SampleCallCard: View {
     private var playButton: some View {
         Button(action: play) {
             HStack(spacing: 8) {
-                Image(systemName: "play.fill").font(.system(size: 12))
+                LineIcon(.play, size: 14)
                 Text("播放示例 · 0:09").font(.system(size: 14, weight: .semibold))
             }
             .foregroundStyle(Palette.ink)
@@ -442,7 +442,7 @@ struct OnboardingView: View {
         Button(action: action) {
             HStack(spacing: 8) {
                 Text(text)
-                if arrow { Image(systemName: "arrow.right") }
+                if arrow { LineIcon(.arrowRight) }
             }
             .font(.system(size: 14, weight: .semibold)).foregroundStyle(.white)
             .padding(.horizontal, 28).frame(height: 44)
@@ -460,11 +460,11 @@ struct OnboardingView: View {
         }
     }
 
-    private func row<Trailing: View>(icon: String, title: String, detail: String,
+    private func row<Trailing: View>(icon: Glyph, title: String, detail: String,
                                      @ViewBuilder trailing: () -> Trailing) -> some View {
         HStack(spacing: 16) {
             RoundedRectangle(cornerRadius: 12).fill(Palette.ground).frame(width: 44, height: 44)
-                .overlay(Image(systemName: icon).font(.system(size: 18)).foregroundStyle(Palette.ink))
+                .overlay(LineIcon(icon, size: 22).foregroundStyle(Palette.ink))
             VStack(alignment: .leading, spacing: 4) {
                 Text(title).font(.system(size: 15, weight: .semibold)).foregroundStyle(Palette.ink)
                 Text(detail).font(.system(size: 13)).foregroundStyle(Palette.secondary)
@@ -476,7 +476,7 @@ struct OnboardingView: View {
     }
 
     private func done(_ text: String) -> some View {
-        Label(text, systemImage: "checkmark").font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.ink)
+        Label { Text(text) } icon: { LineIcon(.check) }.font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.ink)
     }
 
     private func primary(_ text: String, _ action: @escaping () -> Void) -> some View {
@@ -512,7 +512,7 @@ struct OnboardingView: View {
         VStack(alignment: .leading, spacing: 24) {
             title(L("让知了听到电脑里的声音"), L("字幕和纪要都从这里来。去系统设置打开，回来会自动识别。"))
             whiteCard { VStack(spacing: 0) {
-                row(icon: "speaker.wave.2", title: L("听电脑里的声音"),
+                row(icon: .volume2, title: L("听电脑里的声音"),
                     detail: model.systemAudioRefused ? L("在系统设置里打开后，要重新打开知了") : L("只听声音，不录屏幕画面")) {
                     if model.systemAudioOK {
                         done(L("已打开"))
@@ -527,12 +527,12 @@ struct OnboardingView: View {
                 }
                 if Recognition.legacy {
                     Divider().padding(.horizontal, 22)
-                    row(icon: "waveform", title: L("识别语音"), detail: L("打开“听写”，允许“语音识别”")) {
+                    row(icon: .audioLines, title: L("识别语音"), detail: L("打开“听写”，允许“语音识别”")) {
                         if model.speechOK { done(L("已打开")) } else { primary(L("去开启")) { model.requestSpeech() } }
                     }
                 }
             } }
-            Label(Recognition.cloudOnly ? L("会议录音和文字记录只存在这台 Mac 上") : L("声音只在本机识别"), systemImage: "lock")
+            Label { Text(Recognition.cloudOnly ? L("会议录音和文字记录只存在这台 Mac 上") : L("声音只在本机识别")) } icon: { LineIcon(.lock) }
                 .font(.system(size: 12)).foregroundStyle(Palette.secondary)
         }
     }
@@ -681,7 +681,7 @@ struct OnboardingView: View {
 
     private func statusLine(ok: Bool, _ text: Text) -> some View {
         HStack(spacing: 10) {
-            Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.ok)
+            LineIcon(.circleCheck).foregroundStyle(Palette.ok)
             text.font(.system(size: 13)).foregroundStyle(Palette.ok)
         }
         .padding(.horizontal, 16).padding(.vertical, 12)
@@ -735,7 +735,7 @@ struct OnboardingView: View {
                     .overlay(RoundedRectangle(cornerRadius: 8).stroke(Palette.accent, lineWidth: 1.5))
                     .overlay(alignment: .top) {
                         VStack(spacing: 4) {
-                            Image(systemName: "arrow.up").font(.system(size: 14, weight: .semibold))
+                            LineIcon(.arrowUp)
                             Text("就是它").font(.system(size: 13, weight: .semibold))
                         }
                         .foregroundStyle(Palette.accentInk)

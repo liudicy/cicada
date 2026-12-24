@@ -144,7 +144,7 @@ struct ShareSheet: View {
     private func blocked(_ hits: [ShareHit], kept: [Int]) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 8) {
-                Image(systemName: "exclamationmark.triangle").foregroundStyle(Palette.accentInk)
+                LineIcon(.triangleAlert).foregroundStyle(Palette.accentInk)
                 Text("检测到潜在敏感内容").font(.system(size: 15, weight: .semibold))
             }
             Text("链接尚未生成。请先核对以下内容：").font(.system(size: 12)).foregroundStyle(Palette.secondary)

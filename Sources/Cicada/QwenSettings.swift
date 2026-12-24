@@ -160,7 +160,7 @@ struct QwenSettings: View {
                             Button { size = item.rawValue } label: {
                                 Text(size == item.rawValue ? L("已选择") : L("选择"))
                             }.disabled(size == item.rawValue)
-                            Button { removing = item } label: { Image(systemName: "trash") }.help(L("删除模型"))
+                            Button { removing = item } label: { LineIcon(.trash2) }.help(L("删除模型")).accessibilityLabel(L("删除模型"))
                                 .disabled(model.running || importer.current != nil || model.proofreading != nil)
                         } else {
                             Button("导入模型") {

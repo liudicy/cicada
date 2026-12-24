@@ -30,7 +30,9 @@
 
 <p align="center"><a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a></p>
 
-**Cicada MOD (Apple Silicon Mac)** 설정 → 음성 인식에서 Qwen 0.6B 또는 1.7B 모델을 다운로드하거나 가져오세요. Qwen 자막 또는 Apple 자막과 Qwen 기록 보정을 선택할 수 있습니다. 녹음 재전사 및 로컬 교정도 지원합니다.
+**Cicada MOD (Apple Silicon Mac)** 설정 → 음성 인식에서 Qwen 0.6B 또는 1.7B 모델을 다운로드하거나 가져오세요. Qwen 자막 또는 Apple 자막과 Qwen 기록 보정을 선택할 수 있습니다. 녹음 재전사 및 로컬 교정도 지원합니다. 회의 날짜 옆의 ‘…’ 메뉴에서 복사, 내보내기, 재전사, 녹음 삭제를 할 수 있습니다. 번역과 읽어주기는 전사 탭에 있습니다.
+
+Mac 버전은 [Lucide](https://lucide.dev/) 선형 아이콘을 사용합니다([라이선스](Resources/Lucide/LICENSE.txt)).
 
 > [!WARNING]
 > **공지**: Cicada는 어떤 암호화폐, 토큰, NFT와도 관련이 없습니다. 코인을 발행한 적이 없고 앞으로도 발행하지 않습니다.

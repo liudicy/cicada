@@ -601,13 +601,13 @@ final class OverlayView: NSView {
             let m = micRect
             (micOn ? NSColor(srgbRed: 0.99, green: 0.93, blue: 0.906, alpha: 1) : NSColor(calibratedWhite: 0.94, alpha: 1)).setFill()
             NSBezierPath(roundedRect: m, xRadius: 8, yRadius: 8).fill()
-            let config = NSImage.SymbolConfiguration(pointSize: 13, weight: .semibold)
-                .applying(.init(paletteColors: [micOn ? accent : NSColor(calibratedWhite: 0.08, alpha: 1)]))
-            if let icon = NSImage(systemSymbolName: micOn ? "mic.fill" : "mic", accessibilityDescription: micOn ? L("关闭麦克风") : L("打开麦克风"))?
-                .withSymbolConfiguration(config) {
-                icon.draw(in: NSRect(x: m.midX - icon.size.width / 2, y: m.midY - icon.size.height / 2,
-                                     width: icon.size.width, height: icon.size.height))
-            }
+            let icon = micOn ? Glyph.mic : .micOff
+            let rect = NSRect(x: m.midX - 8, y: m.midY - 8, width: 16, height: 16)
+            NSGraphicsContext.current?.cgContext.beginTransparencyLayer(auxiliaryInfo: nil)
+            icon.image.draw(in: rect)
+            (micOn ? accent : NSColor(calibratedWhite: 0.08, alpha: 1)).setFill()
+            rect.fill(using: .sourceIn)
+            NSGraphicsContext.current?.cgContext.endTransparencyLayer()
         }
     }
 

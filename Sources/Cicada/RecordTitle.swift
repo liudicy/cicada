@@ -26,7 +26,7 @@ struct RecordTitleField: View {
                     focused = false
                 }
                 if hovering, !focused {
-                    Image(systemName: "pencil").font(.system(size: 14, weight: .medium)).foregroundStyle(Palette.tertiary)
+                    LineIcon(.pencil).foregroundStyle(Palette.tertiary)
                         .accessibilityHidden(true)
                 }
             }

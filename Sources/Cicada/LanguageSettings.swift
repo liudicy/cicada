@@ -108,7 +108,7 @@ struct LanguageSettings: View {
     }
 
     private var arrow: some View {
-        Image(systemName: "arrow.right").font(.system(size: 11, weight: .bold)).foregroundStyle(Palette.accent)
+        LineIcon(.arrowRight, size: 14).foregroundStyle(Palette.accent)
     }
 
     private func group<Content: View>(_ title: String, @ViewBuilder _ content: () -> Content) -> some View {

@@ -57,7 +57,7 @@ struct VoiceSection: View {
                     Text(v?.name ?? L("系统声音")).font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.ink)
                         .lineLimit(1)
                     if let v { Text(summary(v)).font(.system(size: 11)).foregroundStyle(Palette.secondary).lineLimit(1) }
-                    Image(systemName: "chevron.down").font(.system(size: 9, weight: .semibold)).foregroundStyle(Palette.tertiary)
+                    LineIcon(.chevronDown, size: 12).foregroundStyle(Palette.tertiary)
                         .rotationEffect(.degrees(model.voicePickerOpen ? 180 : 0))
                 }
                 .contentShape(Rectangle())
@@ -156,7 +156,7 @@ struct VoiceSection: View {
                 if playing {
                     Spinner(size: 11, track: highlighted ? Color.white.opacity(0.4) : Palette.accentPale)
                 } else {
-                    Image(systemName: "play.fill").font(.system(size: 9))
+                    LineIcon(.play, size: 12)
                         .foregroundStyle(highlighted ? Color.white : Palette.ink)
                 }
             }
@@ -176,7 +176,7 @@ struct VoiceSection: View {
             HStack(spacing: 10) {
                 ZStack {
                     Circle().fill(Palette.fill)
-                    Image(systemName: "mic").font(.system(size: 12)).foregroundStyle(Palette.tertiary)
+                    LineIcon(.mic).foregroundStyle(Palette.tertiary)
                 }
                 .frame(width: 28, height: 28)
                 VStack(alignment: .leading, spacing: 2) {
@@ -195,7 +195,7 @@ struct VoiceSection: View {
             } else {
                 ZStack {
                     Circle().fill(Palette.accentPale)
-                    Image(systemName: "mic").font(.system(size: 12)).foregroundStyle(Palette.accentInk)
+                    LineIcon(.mic).foregroundStyle(Palette.accentInk)
                 }
                 .frame(width: 28, height: 28)
             }
@@ -366,11 +366,11 @@ struct VoiceCloneSheet: View {
                     .font(.system(size: 13)).foregroundStyle(Palette.secondary)
             }
             VStack(spacing: 0) {
-                row(icon: playing ? "stop.fill" : "play.fill", accent: false, title: L("你的原声"), detail: recorder.transcript) {
+                row(icon: playing ? .stop : .play, accent: false, title: L("你的原声"), detail: recorder.transcript) {
                     togglePlayOriginal()
                 }
                 Divider()
-                row(icon: clonePlaying ? nil : "play.fill", accent: true,
+                row(icon: clonePlaying ? nil : .play, accent: true,
                     title: L("用你的声音说\(targetTitle)"), detail: VoiceCatalog.sample(for: language), tag: L("对方会听到这个")) {
                     playClone()
                 }
@@ -395,14 +395,14 @@ struct VoiceCloneSheet: View {
 
     private var playing: Bool { player?.isPlaying ?? false }
 
-    private func row(icon: String?, accent: Bool, title: String, detail: String, tag: String? = nil,
+    private func row(icon: Glyph?, accent: Bool, title: String, detail: String, tag: String? = nil,
                      action: @escaping () -> Void) -> some View {
         HStack(spacing: 12) {
             Button(action: action) {
                 ZStack {
                     Circle().fill(accent ? Palette.accent : Palette.fill)
                     if let icon {
-                        Image(systemName: icon).font(.system(size: 10)).foregroundStyle(accent ? Color.white : Palette.ink)
+                        LineIcon(icon, size: 14).foregroundStyle(accent ? Color.white : Palette.ink)
                     } else {
                         Spinner(size: 12, track: Color.white.opacity(0.4))
                     }

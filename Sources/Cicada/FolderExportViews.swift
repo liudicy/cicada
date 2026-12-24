@@ -113,8 +113,7 @@ struct FolderChoice: View {
                 ForEach(Array(options.enumerated()), id: \.offset) { i, o in
                     Button { pick = i } label: {
                         HStack(alignment: .top, spacing: 10) {
-                            Image(systemName: pick == i ? "largecircle.fill.circle" : "circle")
-                                .font(.system(size: 13)).foregroundStyle(pick == i ? Palette.ink : Palette.tertiary)
+                            LineIcon(pick == i ? .circleDot : .circle).foregroundStyle(pick == i ? Palette.ink : Palette.tertiary)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(o.title).font(.system(size: 13, weight: pick == i ? .semibold : .regular)).foregroundStyle(Palette.ink)
                                 if let d = o.detail { Text(d).font(.system(size: 12)).foregroundStyle(Palette.secondary) }
@@ -164,7 +163,7 @@ struct FolderExportLine: View {
             let short = FolderExporter.shortPath(folder)
             HStack(spacing: 4) {
                 if let file = exporter.file(for: session.id), !exporter.isPending(session.id) {
-                    Image(systemName: "folder").font(.system(size: 11))
+                    LineIcon(.folder, size: 14)
                     Text("已存到 \(short) ·")
                     Button(L("在访达中显示")) { NSWorkspace.shared.activateFileViewerSelecting([file]) }
                         .buttonStyle(.plain).foregroundStyle(Palette.link)
@@ -173,7 +172,7 @@ struct FolderExportLine: View {
                     Button(L("去设置")) { model.openSettings(.records) }
                         .buttonStyle(.plain).foregroundStyle(Palette.link)
                 } else if exporter.isPending(session.id) {
-                    Image(systemName: "folder").font(.system(size: 11))
+                    LineIcon(.folder, size: 14)
                     Text("整理好后存到 \(short)")
                 }
             }

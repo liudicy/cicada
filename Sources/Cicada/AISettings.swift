@@ -47,7 +47,7 @@ struct AISettingsView: View {
             Button { withAnimation(.easeOut(duration: 0.15)) { model.aiModelsOpen.toggle() } } label: {
                 HStack(spacing: 6) {
                     Text("自己选模型")
-                    Image(systemName: "chevron.right").font(.system(size: 9, weight: .semibold))
+                    LineIcon(.chevronRight, size: 12)
                         .rotationEffect(.degrees(model.aiModelsOpen ? 90 : 0))
                     Spacer(minLength: 8)
                     if !model.aiModelsOpen, !boundModelsSummary.isEmpty {
@@ -88,7 +88,7 @@ struct AISettingsView: View {
             }
             SettingsCard { onlyRow }
             HStack(spacing: 6) {
-                Image(systemName: "lock").font(.system(size: 11)).foregroundStyle(Palette.tertiary)
+                LineIcon(.lock, size: 14).foregroundStyle(Palette.tertiary)
                 Text(lockLine).font(.system(size: 11)).foregroundStyle(Palette.tertiary).fixedSize(horizontal: false, vertical: true)
                 Spacer()
                 if let key = ling.key, !key.isEmpty {
@@ -126,7 +126,7 @@ struct AISettingsView: View {
                 if let trailing {
                     Text(trailing).font(.system(size: 12).monospacedDigit()).foregroundStyle(trailingColor).lineLimit(1).fixedSize()
                 }
-                Image(systemName: "chevron.right").font(.system(size: 9, weight: .semibold)).foregroundStyle(Palette.secondary)
+                LineIcon(.chevronRight, size: 12).foregroundStyle(Palette.secondary)
                     .rotationEffect(.degrees(open.contains(id) ? 90 : 0))
             }
             .padding(.horizontal, 16).frame(minHeight: 52).contentShape(Rectangle())
@@ -575,7 +575,7 @@ struct AISettingsView: View {
                 }
             }
             HStack(spacing: 6) {
-                Image(systemName: "lock").font(.system(size: 11)).foregroundStyle(Palette.tertiary)
+                LineIcon(.lock, size: 14).foregroundStyle(Palette.tertiary)
                 Text(lockLine).font(.system(size: 11)).foregroundStyle(Palette.tertiary).fixedSize(horizontal: false, vertical: true)
                 Spacer()
                 if let key = ling.key, !key.isEmpty, !editing {
@@ -879,7 +879,7 @@ struct AISettingsView: View {
                         asrField(L("接口地址"), text: $settings.cloudASRBase)
                         asrField(L("模型"), text: $settings.cloudASRModel)
                         HStack(spacing: 6) {
-                            Image(systemName: "lock").font(.system(size: 11)).foregroundStyle(Palette.tertiary)
+                            LineIcon(.lock, size: 14).foregroundStyle(Palette.tertiary)
                             Text("只发句子的录音（小米 MiMo 约 ¥0.5/小时）。key 只存在这台 Mac 上。")
                                 .font(.system(size: 11)).foregroundStyle(Palette.tertiary).fixedSize(horizontal: false, vertical: true)
                         }
@@ -980,7 +980,7 @@ struct ModelMenu: View {
             } label: {
                 HStack(spacing: 6) {
                     Text(value.isEmpty ? L("选一个") : value).font(.system(size: 13)).foregroundStyle(Palette.ink).lineLimit(1)
-                    Image(systemName: "chevron.up.chevron.down").font(.system(size: 9, weight: .semibold))
+                    LineIcon(.chevronsUpDown, size: 12)
                         .foregroundStyle(Palette.secondary)
                 }
                 .padding(.horizontal, 10).frame(height: 28)
@@ -1040,7 +1040,7 @@ struct ModelPicker: View {
                         .font(value.isEmpty ? .system(size: 13) : .system(size: 13, design: .monospaced))
                         .foregroundStyle(value.isEmpty ? Palette.secondary : Palette.ink).lineLimit(1).truncationMode(.middle)
                     Spacer(minLength: 6)
-                    Image(systemName: "chevron.up.chevron.down").font(.system(size: 9, weight: .semibold)).foregroundStyle(Palette.secondary)
+                    LineIcon(.chevronsUpDown, size: 12).foregroundStyle(Palette.secondary)
                 }
                 .padding(.horizontal, 12).frame(maxWidth: .infinity, minHeight: 32)
                 .background(RoundedRectangle(cornerRadius: 9).fill(Color.white))
@@ -1061,7 +1061,7 @@ struct ModelPicker: View {
         let q = query.trimmingCharacters(in: .whitespaces)
         return VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 6) {
-                Image(systemName: "magnifyingglass").font(.system(size: 11)).foregroundStyle(Palette.tertiary)
+                LineIcon(.search, size: 14).foregroundStyle(Palette.tertiary)
                 TextField(L("搜索或输入模型"), text: $query)
                     .textFieldStyle(.plain).font(.system(size: 12, design: .monospaced))
                     .onSubmit {
@@ -1100,7 +1100,7 @@ struct ModelPicker: View {
     private func row(_ text: String, selected: Bool, mono: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                Image(systemName: "checkmark").font(.system(size: 10, weight: .semibold)).opacity(selected ? 1 : 0)
+                LineIcon(.check, size: 14).opacity(selected ? 1 : 0)
                 Text(text).font(mono ? .system(size: 12, design: .monospaced) : .system(size: 12)).lineLimit(1).truncationMode(.middle)
                 Spacer(minLength: 0)
             }

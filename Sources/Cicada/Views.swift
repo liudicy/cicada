@@ -101,7 +101,7 @@ struct ChoiceRow: View {
                         .background(Capsule().fill(Palette.accentPale))
                 }
                 Spacer(minLength: 4)
-                Image(systemName: "chevron.down").font(.system(size: 10, weight: .semibold)).foregroundStyle(Palette.tertiary)
+                LineIcon(.chevronDown, size: 14).foregroundStyle(Palette.tertiary)
             }
             .padding(.horizontal, 12)
             .frame(height: compact ? 40 : 44)
@@ -276,9 +276,9 @@ struct MenuPanelView: View {
     private var footer: some View {
         VStack(spacing: 8) {
             HStack(spacing: 6) {
-                PanelAction(L("会议记录"), symbol: "doc.text") { model.openMainWindow?() }
-                PanelAction(L("导入文件…"), symbol: "square.and.arrow.down") { model.chooseImportFiles() }
-                PanelAction(L("退出"), symbol: "power", quiet: true) { NSApp.terminate(nil) }
+                PanelAction(L("会议记录"), symbol: .notebookText) { model.openMainWindow?() }
+                PanelAction(L("导入文件…"), symbol: .importFile) { model.chooseImportFiles() }
+                PanelAction(L("退出"), symbol: .power, quiet: true) { NSApp.terminate(nil) }
             }
         }
     }
@@ -425,8 +425,7 @@ struct MicButton: View {
         HStack(spacing: 0) {
             Button { model.setMic(!on) } label: {
                 HStack(spacing: 5) {
-                    Image(systemName: on ? "mic.fill" : "mic")
-                        .font(.system(size: 11, weight: .semibold))
+                    LineIcon(on ? .mic : .micOff, size: 14)
                         .foregroundStyle(on ? Palette.accent : (inHeader ? Palette.ink : Color.white))
                     Text(on ? L("关闭麦克风") : L("打开麦克风")).font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(ink(on))
@@ -457,7 +456,7 @@ struct MicButton: View {
             }
             .pickerStyle(.inline)
         } label: {
-            Image(systemName: "chevron.down").font(.system(size: 9, weight: .bold))
+            LineIcon(.chevronDown, size: 12)
                 .foregroundStyle(ink(on).opacity(0.75))
                 .frame(width: 24, height: 28).contentShape(Rectangle())
         }
@@ -737,19 +736,19 @@ struct KeyCap: View {
 
 struct PanelAction: View {
     let title: String
-    let symbol: String
+    let symbol: Glyph
     var quiet = false
     let action: () -> Void
     @State private var hover = false
 
-    init(_ title: String, symbol: String, quiet: Bool = false, action: @escaping () -> Void) {
+    init(_ title: String, symbol: Glyph, quiet: Bool = false, action: @escaping () -> Void) {
         self.title = title; self.symbol = symbol; self.quiet = quiet; self.action = action
     }
 
     var body: some View {
         Button(action: action) {
             VStack(spacing: 4) {
-                Image(systemName: symbol).font(.system(size: 14, weight: .medium))
+                LineIcon(symbol)
                 Text(title).font(.system(size: 12, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
             }
             .foregroundStyle(quiet ? Palette.secondary : Palette.ink)
@@ -763,6 +762,28 @@ struct PanelAction: View {
 }
 
 // MARK: - Main window
+
+private struct RecordActionLabel: View {
+    let symbol: Glyph
+    let title: String
+    var iconOnly = false
+    var selected = false
+    @State private var hovered = false
+    @Environment(\.isEnabled) private var enabled
+
+    var body: some View {
+        HStack(spacing: 5) {
+            LineIcon(symbol)
+            if !iconOnly { Text(title).font(.system(size: 13, weight: .medium)) }
+        }
+        .foregroundStyle(hovered || selected ? Palette.ink : Palette.secondary)
+        .padding(.horizontal, iconOnly ? 6 : 8).frame(height: 28)
+        .background(RoundedRectangle(cornerRadius: 7).fill(hovered ? Palette.line : selected ? Palette.fill : .clear))
+        .contentShape(Rectangle()).fixedSize()
+        .accessibilityElement(children: .ignore).accessibilityLabel(Text(title))
+        .onHover { hovered = enabled && $0 }
+    }
+}
 
 struct MainWindowView: View {
     @ObservedObject var model: AppModel
@@ -845,6 +866,7 @@ struct MainWindowView: View {
             model.importFiles(files)
             return true
         } isTargeted: { dropping = $0 }
+        .sheet(item: $sharing) { shared in ShareSheet(session: shared) { sharing = nil } }
         .alert(L("Qwen 识别失败，请检查模型或录音"), isPresented: $importer.qwenFailed) {
             Button("好", role: .cancel) {}
         }
@@ -891,14 +913,14 @@ struct MainWindowView: View {
     private var sidebar: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass").foregroundStyle(Palette.secondary)
+                LineIcon(.search).foregroundStyle(Palette.secondary)
                 TextField("搜索", text: $query).textFieldStyle(.plain).focused($searchFocused)
                     .onSubmit { step(1) }
                 if query.isEmpty {
                     Text("⌘F").font(.system(size: 11)).foregroundStyle(Palette.secondary)
                 } else {
-                    Button { query = "" } label: { Image(systemName: "xmark.circle.fill") }
-                        .buttonStyle(.plain).foregroundStyle(Palette.secondary).help("清除")
+                    Button { query = "" } label: { LineIcon(.circleX) }
+                        .buttonStyle(.plain).foregroundStyle(Palette.secondary).help("清除").accessibilityLabel(L("清除"))
                 }
             }
             .font(.system(size: 13))
@@ -909,15 +931,15 @@ struct MainWindowView: View {
             let busy = model.running || importer.busy
             Text("开始听").font(.system(size: 11, weight: .semibold)).foregroundStyle(Palette.secondary)
                 .padding(.horizontal, 12).padding(.top, 4).padding(.bottom, -2)
-            sidebarAction(L("线上会议"), icon: "desktopcomputer", help: L("收录 Mac 播放的声音"), enabled: !busy) {
+            sidebarAction(L("线上会议"), icon: .monitor, help: L("收录 Mac 播放的声音"), enabled: !busy) {
                 model.settings.listenSource = "system"
                 model.start(byUser: true)
             }
-            sidebarAction(L("现场会议"), icon: "mic", help: L("用麦克风收录房间里的说话声"), enabled: !busy) {
+            sidebarAction(L("现场会议"), icon: .mic, help: L("用麦克风收录房间里的说话声"), enabled: !busy) {
                 model.settings.listenSource = "room"
                 model.start(byUser: true)
             }
-            sidebarAction(L("导入会议录音"), icon: "square.and.arrow.down", help: L("把录好的音频文件变成一场会议记录"), enabled: !busy) { model.chooseImportFiles() }
+            sidebarAction(L("导入会议录音"), icon: .importFile, help: L("把录好的音频文件变成一场会议记录"), enabled: !busy) { model.chooseImportFiles() }
                 .padding(.bottom, 4)
 
             ScrollView {
@@ -934,7 +956,7 @@ struct MainWindowView: View {
                             HStack {
                                 Text(showOlder ? L("收起更早的会议") : L("更早的会议"))
                                 Spacer()
-                                Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold))
+                                LineIcon(.chevronRight, size: 14)
                                     .rotationEffect(.degrees(showOlder ? -90 : 0))
                             }
                             .font(.system(size: 13)).foregroundStyle(Palette.secondary)
@@ -953,7 +975,7 @@ struct MainWindowView: View {
             .scrollIndicators(.never)
 
             Divider().padding(.horizontal, 2)
-            sidebarAction(L("设置"), icon: "gearshape", help: L("设置")) { model.openSettings() }
+            sidebarAction(L("设置"), icon: .settings, help: L("设置")) { model.openSettings() }
         }
         .padding(.horizontal, 10).padding(.top, 10).padding(.bottom, 14)
         .onChange(of: selection) { _, id in
@@ -961,10 +983,10 @@ struct MainWindowView: View {
         }
     }
 
-    private func sidebarAction(_ title: String, icon: String, help: String, enabled: Bool = true, action: @escaping () -> Void) -> some View {
+    private func sidebarAction(_ title: String, icon: Glyph, help: String, enabled: Bool = true, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 8) {
-                Image(systemName: icon).font(.system(size: 12)).foregroundStyle(Palette.secondary).frame(width: 16)
+                LineIcon(icon).foregroundStyle(Palette.secondary)
                 Text(title).font(.system(size: 13)).foregroundStyle(Palette.ink)
                 Spacer()
             }
@@ -983,15 +1005,15 @@ struct MainWindowView: View {
             Text("本场 \(min(matchIndex, n - 1) + 1) / \(n)")
                 .font(.system(size: 12).monospacedDigit()).foregroundStyle(Palette.secondary)
             Spacer(minLength: 4)
-            matchButton("chevron.up", help: L("上一个")) { step(-1) }
-            matchButton("chevron.down", help: L("下一个")) { step(1) }
+            matchButton(.chevronUp, help: L("上一个")) { step(-1) }
+            matchButton(.chevronDown, help: L("下一个")) { step(1) }
         }
         .padding(.leading, 12).padding(.trailing, 6).padding(.bottom, 6)
     }
 
-    private func matchButton(_ icon: String, help: String, action: @escaping () -> Void) -> some View {
+    private func matchButton(_ icon: Glyph, help: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: icon).font(.system(size: 11, weight: .semibold)).foregroundStyle(Palette.secondary)
+            LineIcon(icon).foregroundStyle(Palette.secondary)
                 .frame(width: 24, height: 22).contentShape(Rectangle())
         }
         .buttonStyle(.plain).help(help).accessibilityLabel(help)
@@ -1006,19 +1028,19 @@ struct MainWindowView: View {
             HStack(spacing: 8) {
                 if live { BreathingDot(size: 6) }
                 if s.sourceFile != nil {
-                    Image(systemName: "doc").font(.system(size: 11)).foregroundStyle(Palette.secondary)
+                    LineIcon(.file, size: 14).foregroundStyle(Palette.secondary)
                 } else if s.fromRecording, s.lines.isEmpty {
-                    Image(systemName: "waveform").font(.system(size: 11)).foregroundStyle(Palette.secondary)
+                    LineIcon(.audioLines, size: 14).foregroundStyle(Palette.secondary)
                         .help(L("只有录音"))
                 } else if RecordList.heardBoth(s.lines) {
                     HStack(spacing: 2) {
-                        Image(systemName: "mic")
-                        Image(systemName: "display")
+                        LineIcon(.mic, size: 13)
+                        LineIcon(.monitor, size: 13)
                     }
                     .font(.system(size: 10)).foregroundStyle(Palette.secondary)
                     .help(L("电脑和会议室"))
                 } else if s.room == true {
-                    Image(systemName: "mic").font(.system(size: 11)).foregroundStyle(Palette.secondary)
+                    LineIcon(.mic, size: 14).foregroundStyle(Palette.secondary)
                         .help(L("会议室"))
                 }
                 Text(RecordList.untitled(s) ? L("未命名会议") : RecordList.listTitle(s))
@@ -1134,9 +1156,9 @@ struct MainWindowView: View {
                 .font(.system(size: 15)).foregroundStyle(Palette.secondary).multilineTextAlignment(.center)
                 .padding(.top, 10)
             HStack(spacing: 10) {
-                welcomeAction(L("线上会议"), icon: "desktopcomputer") { model.settings.listenSource = "system"; model.start(byUser: true) }
-                welcomeAction(L("现场会议"), icon: "mic") { model.settings.listenSource = "room"; model.start(byUser: true) }
-                welcomeAction(L("导入会议录音"), icon: "square.and.arrow.down") { model.chooseImportFiles() }
+                welcomeAction(L("线上会议"), icon: .monitor) { model.settings.listenSource = "system"; model.start(byUser: true) }
+                welcomeAction(L("现场会议"), icon: .mic) { model.settings.listenSource = "room"; model.start(byUser: true) }
+                welcomeAction(L("导入会议录音"), icon: .importFile) { model.chooseImportFiles() }
             }
             .padding(.top, 32)
             Button("先听一段示例") { model.ensureListening(); model.sample.play() }
@@ -1147,10 +1169,10 @@ struct MainWindowView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    private func welcomeAction(_ title: String, icon: String, action: @escaping () -> Void) -> some View {
+    private func welcomeAction(_ title: String, icon: Glyph, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 7) {
-                Image(systemName: icon).font(.system(size: 12)).foregroundStyle(Palette.secondary)
+                LineIcon(icon).foregroundStyle(Palette.secondary)
                 Text(title).font(.system(size: 13, weight: .medium)).foregroundStyle(Palette.ink)
             }
             .padding(.horizontal, 16).frame(height: 38)
@@ -1188,152 +1210,158 @@ struct MainWindowView: View {
     }
 
     private func tabsRow(_ s: Session) -> some View {
-        HStack(alignment: .center, spacing: 14) {
-            tabs(s)
-            Spacer(minLength: 8)
-            tools(s)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                tabs(s)
+                Spacer(minLength: 0)
+                if activeTab(s) == "transcript" {
+                    ViewThatFits(in: .horizontal) {
+                        transcriptTools(s, labels: true)
+                        transcriptTools(s, labels: false)
+                        transcriptTools(s, labels: false, compact: true)
+                    }
+                } else {
+                    notesTools(s)
+                }
+            }
+            .frame(height: 36)
+            .background(alignment: .bottom) { Rectangle().fill(Self.hairline).frame(height: 1) }
+            if let p = model.proofreading, p.id == s.id {
+                operationStatus(L("校对中 \(p.done)/\(p.total)"))
+            }
+            if let t = model.translatingSession, t.id == s.id {
+                operationStatus(L("翻译中 \(t.done)/\(t.total)"))
+            }
+            if model.notes.generatingID == s.id { operationStatus(L("正在整理纪要…")) }
         }
-        .frame(height: 34)
+    }
+
+    private func operationStatus(_ text: String) -> some View {
+        HStack(spacing: 6) { Spinner(); Text(text) }
+            .font(.system(size: 12)).foregroundStyle(Palette.secondary)
     }
 
     private func activeTab(_ s: Session) -> String { importer.status(of: s) != nil ? "transcript" : tab }
 
-    private func tabs(_ s: Session) -> some View {
+    private func tabs(_ s: Session, compact: Bool = false) -> some View {
         let importing = importer.status(of: s) != nil
         let active = activeTab(s)
-        return HStack(alignment: .center, spacing: 18) {
-            tabButton(L("纪要"), id: "notes", active: active, badge: importing ? L("转完后生成") : nil).disabled(importing)
-            tabButton(L("文字记录"), id: "transcript", active: active, count: s.lines.count)
+        return HStack(spacing: compact ? 12 : 18) {
+            tabButton(L("纪要"), id: "notes", active: active, badge: importing && !compact && detailWidth >= 740 ? L("转完后生成") : nil).disabled(importing)
+            tabButton(L("文字记录"), id: "transcript", active: active, count: compact ? nil : s.lines.count)
+        }
+        .fixedSize()
+    }
+
+    private var displayOptions: [(id: String, title: String)] {
+        [("both", L("双语")), ("src", L("原文")), ("dst", L("译文"))]
+    }
+
+    private var displayMenu: some View {
+        Menu {
+            Picker(L("显示方式"), selection: $view) {
+                ForEach(displayOptions, id: \.id) { option in Text(option.title).tag(option.id) }
+            }.pickerStyle(.inline)
+        } label: {
+            RecordActionLabel(symbol: .chevronDown, title: displayOptions.first { $0.id == view }?.title ?? L("双语"), selected: true)
+        }
+        .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden)
+        .help(L("切换显示方式"))
+    }
+
+    private func transcriptTools(_ s: Session, labels: Bool, compact: Bool = false) -> some View {
+        HStack(spacing: 3) {
+            if !s.lines.isEmpty, s.id != store.liveID, !working(s) {
+                Menu {
+                    ForEach(targetLanguages, id: \.code) { lang in
+                        Button(lang.name) { model.translateSession(s.id, to: lang.code) }
+                    }
+                } label: {
+                    RecordActionLabel(symbol: .languages, title: L("翻译"), iconOnly: !labels)
+                }
+                .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden)
+                .disabled(model.translatingSession != nil)
+                .help(L("选择目标语言，为这场文字记录生成或更新译文"))
+                readButton(s, iconOnly: !labels)
+                Rectangle().fill(Palette.line).frame(width: 1, height: 14).padding(.horizontal, 7)
+            }
+            if compact {
+                displayMenu
+            } else {
+                Segments(options: displayOptions, value: view) { view = $0 }
+            }
+        }
+        .fixedSize()
+    }
+
+    private func readButton(_ s: Session, iconOnly: Bool) -> some View {
+        let reading = model.reading?.sessionID == s.id
+        return Button { model.toggleReadTranscript(s, view: view) } label: {
+            RecordActionLabel(symbol: reading ? .stop : .volume2, title: reading ? L("停止朗读") : L("朗读"),
+                              iconOnly: iconOnly, selected: reading)
+        }
+        .buttonStyle(.plain)
+        .help(reading ? L("停止朗读") : L("用同声传译选定的声音（含克隆声音）朗读当前显示的原文或译文"))
+    }
+
+    private func quotesButton(compact: Bool) -> some View {
+        Button { withAnimation(.easeOut(duration: 0.2)) { showQuotes.toggle() } } label: {
+            RecordActionLabel(symbol: .panelRight, title: L("原话"), iconOnly: compact, selected: showQuotes)
+        }
+        .buttonStyle(.plain).help(showQuotes ? L("收起原话") : L("在纪要旁显示原话"))
+    }
+
+    private func notesTools(_ s: Session) -> some View {
+        HStack(spacing: 4) {
+            if model.canRewriteNotes(s) {
+                Button { model.rewriteNotes(s.id) } label: {
+                    RecordActionLabel(symbol: .rotateCw, title: L("重新整理"))
+                }
+                .buttonStyle(.plain).help(L("用当前文字记录重新生成纪要"))
+            }
+            if wideEnough, !s.lines.isEmpty { quotesButton(compact: false) }
         }
     }
 
-    private func tools(_ s: Session, compact: Bool = false) -> some View {
-        let active = activeTab(s)
-        return HStack(alignment: .center, spacing: 14) {
-            if active == "transcript" {
-                if !compact {
-                    if let p = model.proofreading, p.id == s.id {
-                        HStack(spacing: 5) {
-                            Spinner()
-                            Text(L("校对中 \(p.done)/\(p.total)")).font(.system(size: 13)).foregroundStyle(Palette.secondary)
-                                .lineLimit(1)
-                        }
-                        .fixedSize()
-                    }
-                    if s.hasAudio, s.id != store.liveID, model.proofreading?.id != s.id {
-                        Button { model.deleteAudio(s) } label: {
-                            Text(L("删除录音")).font(.system(size: 12, weight: .semibold)).foregroundStyle(.white)
-                                .lineLimit(1)
-                                .padding(.horizontal, 10).frame(height: 24)
-                                .background(Capsule().fill(Palette.error)).contentShape(Capsule())
-                        }
-                        .buttonStyle(.plain)
-                        .fixedSize()
-                        .help(L("删除录音文件，文字记录和纪要保留"))
-                    }
-                    if let t = model.translatingSession, t.id == s.id {
-                        HStack(spacing: 5) {
-                            Spinner()
-                            Text(L("翻译中 \(t.done)/\(t.total)")).font(.system(size: 13)).foregroundStyle(Palette.secondary)
-                                .lineLimit(1)
-                        }
-                        .fixedSize()
-                    } else if !s.lines.isEmpty, s.id != store.liveID {
-                        Menu {
-                            ForEach(targetLanguages, id: \.code) { lang in
-                                Button(lang.name) { model.translateSession(s.id, to: lang.code) }
-                            }
-                        } label: {
-                            HStack(spacing: 4) {
-                                Image(systemName: "translate").font(.system(size: 11, weight: .medium))
-                                Text(L("翻译")).font(.system(size: 13)).lineLimit(1)
-                            }
-                            .foregroundStyle(Palette.secondary)
-                            .fixedSize()
-                            .contentShape(Rectangle())
-                        }
-                        .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
-                        .help(L("选择目标语言，为这场文字记录生成或更新译文"))
-                    }
-                    if !s.lines.isEmpty, s.id != store.liveID {
-                        let isReading = model.reading?.sessionID == s.id
-                        Button { model.toggleReadTranscript(s, view: view) } label: {
-                            HStack(spacing: 4) {
-                                Image(systemName: isReading ? "stop.fill" : "speaker.wave.2")
-                                    .font(.system(size: 11, weight: .medium))
-                                Text(isReading ? L("停止朗读") : L("朗读")).font(.system(size: 13)).lineLimit(1)
-                            }
-                            .foregroundStyle(isReading ? Palette.accentInk : Palette.secondary)
-                            .fixedSize()
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .help(L("用同声传译选定的声音（含克隆声音）朗读当前显示的原文或译文"))
-                    }
+    private func meetingActions(_ s: Session, compact: Bool = false) -> some View {
+        let finished = store.liveID != s.id && importer.status(of: s) == nil
+        let canShare = finished && (!s.lines.isEmpty || !(s.notes?.isEmpty ?? true))
+        return HStack(spacing: 4) {
+            if canShare {
+                Button { sharing = s } label: {
+                    RecordActionLabel(symbol: .share, title: L("分享"), iconOnly: compact)
                 }
-                Segments(options: [("both", L("双语")), ("src", L("原文")), ("dst", L("译文"))], value: view) { view = $0 }
-            } else {
-                if model.notes.generatingID == s.id {
-                    HStack(spacing: 5) {
-                        Spinner()
-                        Text(L("正在整理纪要…")).font(.system(size: 13)).foregroundStyle(Palette.secondary).lineLimit(1)
-                    }
-                    .fixedSize()
-                } else if !compact, model.canRewriteNotes(s) {
-                    Button { model.rewriteNotes(s.id) } label: {
-                        HStack(spacing: 4) {
-                            Image(systemName: "arrow.clockwise").font(.system(size: 11, weight: .medium))
-                            Text(L("重新整理")).font(.system(size: 13)).lineLimit(1)
-                        }
-                        .foregroundStyle(Palette.secondary)
-                        .fixedSize()
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .help(L("用当前文字记录重新生成纪要"))
-                }
-                if wideEnough, !s.lines.isEmpty {
-                    Button { withAnimation(.easeOut(duration: 0.2)) { showQuotes.toggle() } } label: {
-                        HStack(spacing: 4) {
-                            Image(systemName: "sidebar.right").font(.system(size: 12))
-                            Text("原话").font(.system(size: 13)).lineLimit(1)
-                        }
-                        .foregroundStyle(showQuotes ? Palette.ink : Palette.secondary)
-                        .fixedSize()
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .help(showQuotes ? L("收起原话") : L("在纪要旁显示原话"))
-                }
-            }
-            Button { sharing = s } label: {
-                Text("分享…").font(.system(size: 13)).foregroundStyle(Palette.secondary).lineLimit(1)
-            }
-            .buttonStyle(.plain)
-            .fixedSize()
-            .disabled((s.lines.isEmpty && (s.notes?.isEmpty ?? true)) || store.liveID == s.id || importer.status(of: s) != nil)
-            .sheet(item: $sharing) { shared in ShareSheet(session: shared) { sharing = nil } }
-            if canRetranscribe(s), store.liveID != s.id, importer.status(of: s) == nil {
-                Menu { retranscribeMenuItems(s) } label: {
-                    Text("重新转写").font(.system(size: 13)).foregroundStyle(Palette.secondary)
-                }
-                .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
-                .help(L("用保存的录音重新识别或云端校对；整场重转会先备份旧记录"))
+                .buttonStyle(.plain).help(L("分享这场会议"))
             }
             Menu {
-                Button("复制全文") { model.export(s, kind: "copy") }
+                Button { model.export(s, kind: "copy") } label: { Label { Text("复制全文") } icon: { LineIcon(.copy) } }
+                    .disabled(s.lines.isEmpty)
                 Divider()
-                Button("导出 Markdown…") { model.export(s, kind: "md") }
-                Button("导出 Word…") { model.export(s, kind: "word") }
-                Button("导出字幕 SRT…") { model.export(s, kind: "srt") }
+                Group {
+                    Button("导出 Markdown…") { model.export(s, kind: "md") }
+                    Button("导出 Word…") { model.export(s, kind: "word") }
+                    Button("导出字幕 SRT…") { model.export(s, kind: "srt") }
+                }
+                .disabled(s.lines.isEmpty)
                 Divider()
-                Button("在 Finder 中显示") { NSWorkspace.shared.activateFileViewerSelecting([store.folder(s.id)]) }
+                Button { NSWorkspace.shared.activateFileViewerSelecting([store.folder(s.id)]) } label: {
+                    Label { Text("在 Finder 中显示") } icon: { LineIcon(.folder) }
+                }
+                if finished, canRetranscribe(s) {
+                    Menu { retranscribeMenuItems(s) } label: { Label { Text("重新转写") } icon: { LineIcon(.audioLines) } }
+                        .help(L("用保存的录音重新识别或云端校对；整场重转会先备份旧记录"))
+                }
+                if s.hasAudio, s.id != store.liveID, !working(s), model.proofreading?.id != s.id {
+                    Divider()
+                    Button(role: .destructive) { model.deleteAudio(s) } label: { Label { Text("删除录音") } icon: { LineIcon(.trash2) } }
+                        .help(L("删除录音文件，文字记录和纪要保留"))
+                }
             } label: {
-                Text("导出…").font(.system(size: 13)).foregroundStyle(Palette.secondary)
+                RecordActionLabel(symbol: .ellipsis, title: L("更多"), iconOnly: true, selected: !compact)
             }
-            .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
-            .disabled(s.lines.isEmpty)
+            .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).help(L("更多"))
         }
+        .fixedSize()
     }
 
     private func canRetranscribe(_ s: Session) -> Bool {
@@ -1343,13 +1371,15 @@ struct MainWindowView: View {
 
     @ViewBuilder
     private func retranscribeMenuItems(_ s: Session) -> some View {
-        if model.canProofreadLocally(s) {
+        let local = model.canProofreadLocally(s)
+        let cloud = model.canProofread(s)
+        if local {
             Button("Qwen 本地校对（保留时间轴与说话人）") { model.proofreadSession(s.id, local: true) }
         }
-        if model.canProofread(s) {
+        if cloud {
             Button("云端校对（保留时间轴与说话人）") { model.proofreadSession(s.id) }
-            Divider()
         }
+        if local || cloud { Divider() }
         if !Recognition.cloudOnly {
             Menu("用本机引擎重转") {
                 ForEach(sourceLanguages, id: \.locale) { lang in
@@ -1386,15 +1416,16 @@ struct MainWindowView: View {
                 if let badge { Tag(badge) }
             }
             .fixedSize()
-            .padding(.bottom, 6)
-            .overlay(alignment: .bottom) { Rectangle().fill(on ? Palette.ink : .clear).frame(height: 2) }
+            .frame(height: 36)
+            .overlay(alignment: .bottom) { Capsule().fill(on ? Palette.ink : .clear).frame(height: 2) }
+            .accessibilityAddTraits(on ? .isSelected : [])
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
 
     private func pinnedBar(_ s: Session, column: CGFloat = 680, inset: CGFloat = 40, toTop: @escaping () -> Void) -> some View {
-        HStack(spacing: 18) {
+        HStack(spacing: 10) {
             Button(action: toTop) {
                 HStack(spacing: 6) {
                     if s.id == store.liveID { BreathingDot(size: 6) }
@@ -1406,8 +1437,14 @@ struct MainWindowView: View {
             .buttonStyle(.plain).help(L("回到顶部"))
             .frame(maxWidth: .infinity, alignment: .leading)
             Rectangle().fill(Self.hairline).frame(width: 1, height: 14)
-            tabs(s).padding(.top, 6)
-            tools(s, compact: true)
+            tabs(s, compact: true)
+            if activeTab(s) == "transcript" {
+                if model.reading?.sessionID == s.id { readButton(s, iconOnly: true) }
+                displayMenu
+            } else if wideEnough {
+                quotesButton(compact: true)
+            }
+            meetingActions(s, compact: true)
         }
         .frame(maxWidth: column)
         .padding(.horizontal, inset).frame(height: 44)
@@ -1429,8 +1466,10 @@ struct MainWindowView: View {
                       + (RecordList.heardBoth(s.lines) ? [L("电脑和会议室")] : s.room == true ? [L("会议室")] : [])).joined(separator: " · "))
                     .font(.system(size: 12).monospacedDigit()).foregroundStyle(Palette.tertiary).lineLimit(1)
                     .help(([dateLine(s, live: live)] + more.compactMap { $0 }).joined(separator: " · "))
+                Spacer(minLength: 4)
+                meetingActions(s)
             }
-            RecordTitleField(session: s, store: store).id(s.id).padding(.top, 8)
+            RecordTitleField(session: s, store: store).id(s.id).padding(.top, 4)
             if !live { FolderExportLine(exporter: model.folderExport, model: model, session: s).padding(.top, 8) }
             if s.sourcePath != nil {
                 VStack(alignment: .leading, spacing: 12) {
@@ -1453,7 +1492,7 @@ struct MainWindowView: View {
                 }
                 .font(.system(size: 12)).padding(.top, 10)
             }
-            tabsRow(s).padding(.top, 24)
+            tabsRow(s).padding(.top, 18)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -1584,7 +1623,7 @@ struct MainWindowView: View {
                    let l = s.lines.first(where: { $0.id == id }) {
                     Button { player.follow() } label: {
                         HStack(spacing: 6) {
-                            Image(systemName: "waveform").font(.system(size: 11, weight: .semibold))
+                            LineIcon(.audioLines, size: 14)
                             Text(L("回到正在播放") + " · " + TranscriptExport.clock(l.t))
                                 .font(.system(size: 13, weight: .semibold))
                         }
@@ -1640,7 +1679,7 @@ struct MainWindowView: View {
             if playable {
                 Button { player.play(from: l.t) } label: {
                     HStack(spacing: 3) {
-                        if hovered { Image(systemName: "play.fill").font(.system(size: 8)) }
+                        if hovered { LineIcon(.play, size: 12) }
                         Text(TranscriptExport.clock(l.t))
                             .font(.system(size: 12, weight: current || hovered ? .semibold : .regular).monospacedDigit())
                     }
@@ -1681,7 +1720,7 @@ struct MainWindowView: View {
                         } label: {
                             HStack(spacing: 3) {
                                 Text("对方").font(.system(size: 11, weight: .semibold)).foregroundStyle(Palette.secondary)
-                                Image(systemName: "chevron.down").font(.system(size: 7, weight: .bold)).foregroundStyle(Palette.tertiary)
+                                LineIcon(.chevronDown, size: 12).foregroundStyle(Palette.tertiary)
                             }
                             .contentShape(Rectangle())
                         }
@@ -1922,7 +1961,7 @@ struct LanguageNotice: View {
     private func cloudBackCard(_ service: String) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 6) {
-                Image(systemName: "checkmark.circle").font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.ink)
+                LineIcon(.circleCheck).foregroundStyle(Palette.ink)
                 Text("语音模型装好了，已换回本机").font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.ink)
             }
             Text("字幕重新边说边出，声音不再发给 \(service)").font(.system(size: 12)).foregroundStyle(Palette.secondary)

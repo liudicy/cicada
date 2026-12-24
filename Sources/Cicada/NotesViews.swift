@@ -105,7 +105,7 @@ struct NotesContentView: View {
             if document && i > 0 { Divider() }
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 if todo {
-                    Image(systemName: "circle").font(.system(size: document ? 13 : 11)).foregroundStyle(Palette.tertiary)
+                    LineIcon(.circle, size: document ? 16 : 14).foregroundStyle(Palette.tertiary)
                 } else if document {
                     Circle().fill(Palette.ink.opacity(0.55)).frame(width: 5, height: 5)
                         .alignmentGuide(.firstTextBaseline) { $0[.bottom] + 4 }
@@ -213,7 +213,7 @@ private struct DocumentNotesView: View {
         if let editing {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 content()
-                Image(systemName: "pencil").font(.system(size: 12)).foregroundStyle(Palette.tertiary)
+                LineIcon(.pencil).foregroundStyle(Palette.tertiary)
                     .opacity(hovered == target ? 1 : 0).accessibilityHidden(true)
             }
             .padding(.horizontal, inset).padding(.vertical, 4)
@@ -243,7 +243,7 @@ private struct DocumentNotesView: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .center, spacing: 8) {
                 Group {
-                    if todo { Image(systemName: "circle").font(.system(size: 11)) } else { Text("\(index)").font(.system(size: 12).monospacedDigit()) }
+                    if todo { LineIcon(.circle, size: 14) } else { Text("\(index)").font(.system(size: 12).monospacedDigit()) }
                 }
                 .fontWeight(.semibold).foregroundStyle(Palette.link).frame(width: 16, alignment: .leading)
                 fieldFrame(TextField(todo ? L("待办") : L("结论"), text: $draft, axis: .vertical)
@@ -325,7 +325,7 @@ private struct DocumentNotesView: View {
         let text = item.withOwner
         return HStack(alignment: .firstTextBaseline, spacing: 8) {
             Group {
-                if todo { Image(systemName: "circle").font(.system(size: 11)) } else { Text("\(index)").font(.system(size: 12).monospacedDigit()) }
+                if todo { LineIcon(.circle, size: 14) } else { Text("\(index)").font(.system(size: 12).monospacedDigit()) }
             }
             .fontWeight(.semibold).foregroundStyle(weak ? Palette.secondary : Palette.link).frame(width: 16, alignment: .leading)
             Text(weak ? AttributedString(text) : Highlight.facts(text))
@@ -397,7 +397,7 @@ private struct DocumentTopicRow: View {
                 }
                 .buttonStyle(.plain)
                 TimeLink(text: NotesEngine.clock(topic.start), t: topic.start, onJump: onJump)
-                Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold))
+                LineIcon(.chevronRight, size: 14)
                     .foregroundStyle(Palette.secondary).rotationEffect(.degrees(open ? 90 : 0))
             }
             .padding(.vertical, 15)
@@ -543,7 +543,7 @@ struct FishboneView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 6) {
-                Image(systemName: "point.3.connected.trianglepath.dotted").font(.system(size: 12)).foregroundStyle(Palette.secondary)
+                LineIcon(.network).foregroundStyle(Palette.secondary)
                 Text(fishbone.question.isEmpty ? L("为什么") : fishbone.question).font(.system(size: 13, weight: .bold))
                 Spacer()
                 Text("鱼骨图").font(.system(size: 11)).foregroundStyle(Palette.tertiary)
@@ -808,7 +808,7 @@ struct TranscriptListView<Partial: View>: View, Equatable {
             LinearGradient(colors: [.white.opacity(0), .white], startPoint: .top, endPoint: .bottom).frame(height: 40)
             Button(action: action) {
                 HStack(spacing: 10) {
-                    Image(systemName: "arrow.down").font(.system(size: 12, weight: .bold))
+                    LineIcon(.arrowDown)
                     Text("\(lines.count - seenCount) 句新内容").font(.system(size: 13, weight: .semibold))
                     if let last = lines.last {
                         Text(last.shown).font(.system(size: 13)).foregroundStyle(Color(white: 0.74)).lineLimit(1)
@@ -858,7 +858,7 @@ struct TranscriptListView<Partial: View>: View, Equatable {
                         Button { assigning = assigning == l.id ? nil : l.id } label: {
                             HStack(spacing: 4) {
                                 if let n = speakers[l.id] { SpeakerTag(number: n) } else { UnknownSpeakerTag() }
-                                Image(systemName: "chevron.down").font(.system(size: 8, weight: .bold)).foregroundStyle(Palette.tertiary)
+                                LineIcon(.chevronDown, size: 12).foregroundStyle(Palette.tertiary)
                             }
                             .padding(.horizontal, assigning == l.id ? 6 : 0).frame(height: 20)
                             .background(RoundedRectangle(cornerRadius: 6).fill(assigning == l.id ? Color.white : .clear))
@@ -1512,7 +1512,7 @@ struct FixConfirmCard: View {
                 }.buttonStyle(.plain)
                 if let onLater {
                     Button(action: onLater) {
-                        Image(systemName: "xmark").font(.system(size: 11, weight: .semibold)).foregroundStyle(Palette.tertiary)
+                        LineIcon(.close, size: 14).foregroundStyle(Palette.tertiary)
                             .frame(width: 26, height: 28).contentShape(Rectangle())
                     }
                     .buttonStyle(.plain).help(L("稍后再看")).accessibilityLabel(L("稍后再看"))
@@ -1563,12 +1563,12 @@ struct FixTermsView: View {
                         }
                         Spacer(minLength: 4)
                         Button { fixes.answer(w.fix, yes: true, in: session.id) } label: {
-                            Image(systemName: "checkmark").font(.system(size: 12, weight: .semibold)).foregroundStyle(.white)
+                            LineIcon(.check).foregroundStyle(.white)
                                 .frame(width: 28, height: 28).background(RoundedRectangle(cornerRadius: 7).fill(Palette.ink))
                         }
                         .buttonStyle(.plain).accessibilityLabel(L("对"))
                         Button { fixes.answer(w.fix, yes: false, in: session.id) } label: {
-                            Image(systemName: "xmark").font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.secondary)
+                            LineIcon(.close).foregroundStyle(Palette.secondary)
                                 .frame(width: 28, height: 28).background(RoundedRectangle(cornerRadius: 7).fill(Palette.fill))
                         }
                         .buttonStyle(.plain).accessibilityLabel(L("不对"))

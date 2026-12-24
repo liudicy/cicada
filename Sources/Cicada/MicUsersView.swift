@@ -96,13 +96,13 @@ struct MicGuideView: View {
             switch state {
             case .virtualMic:
                 HStack(spacing: 8) {
-                    Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.ok)
+                    LineIcon(.circleCheck).foregroundStyle(Palette.ok)
                     Text("\(micName)，对方能听到译文").font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.ok)
                 }
             case .otherMic(let mic):
                 HStack(spacing: 10) {
                     Text(mic.isEmpty ? L("其他麦克风") : mic).font(.system(size: 13)).foregroundStyle(Palette.accentInk)
-                    Image(systemName: "arrow.right").font(.system(size: 11)).foregroundStyle(Palette.tertiary)
+                    LineIcon(.arrowRight, size: 14).foregroundStyle(Palette.tertiary)
                     Text(micName).font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.ink)
                 }
                 Text("选对后这里会自动变绿").font(.system(size: 11)).foregroundStyle(Palette.tertiary)

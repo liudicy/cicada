@@ -85,7 +85,7 @@ struct OnboardingKeyStep: View {
                     Button { NSWorkspace.shared.open(site) } label: {
                         HStack(spacing: 5) {
                             Text(L("打开 \(p.name)"))
-                            Image(systemName: "arrow.up.right").font(.system(size: 10, weight: .semibold))
+                            LineIcon(.arrowUpRight, size: 14)
                         }
                         .font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.ink)
                         .padding(.horizontal, 14).frame(height: 34)
@@ -125,7 +125,7 @@ struct OnboardingKeyStep: View {
                 Button { NSWorkspace.shared.open(Self.platform) } label: {
                     HStack(spacing: 5) {
                         Text("打开 Ling 开放平台")
-                        Image(systemName: "arrow.up.right").font(.system(size: 10, weight: .semibold))
+                        LineIcon(.arrowUpRight, size: 14)
                     }
                     .font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.ink)
                     .padding(.horizontal, 14).frame(height: 34)
@@ -186,7 +186,7 @@ struct OnboardingKeyStep: View {
                 line(Palette.error, other ? L("剪贴板里没有 sk- 开头的 key，请先去 \(settings.provider.name) 复制。")
                                           : L("剪贴板里没有 sk- 开头的 key，先在 Ling 开放平台复制。"), Palette.accentInk)
             } else {
-                Label(L("只保存在这台 Mac 上，只发给 \(settings.provider.name)"), systemImage: "lock")
+                Label { Text(L("只保存在这台 Mac 上，只发给 \(settings.provider.name)")) } icon: { LineIcon(.lock) }
                     .font(.system(size: 12)).foregroundStyle(Palette.tertiary)
             }
         }
@@ -197,7 +197,7 @@ struct OnboardingKeyStep: View {
     private var connected: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 10) {
-                Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)).foregroundStyle(Palette.ok)
+                LineIcon(.check, size: 14).foregroundStyle(Palette.ok)
                     .frame(width: 24, height: 24).background(Circle().fill(Palette.okPale))
                 Text("已连接").font(.system(size: 16, weight: .semibold)).foregroundStyle(Palette.ink)
                 if case .ok(let s) = ling.keyState {
@@ -263,7 +263,7 @@ struct OnboardingKeyStep: View {
             Text(title).font(.system(size: 12, weight: .semibold)).foregroundStyle(head)
             ForEach(items, id: \.self) { item in
                 HStack(spacing: 6) {
-                    if check { Image(systemName: "checkmark").font(.system(size: 10, weight: .bold)).foregroundStyle(Palette.ink) }
+                    if check { LineIcon(.check, size: 14).foregroundStyle(Palette.ink) }
                     Text(item).font(.system(size: 14)).foregroundStyle(Palette.ink)
                 }
             }
@@ -283,7 +283,7 @@ struct OnboardingKeyStep: View {
                 .onSubmit { save(draft) }
             Button(action: pasteAndCheck) {
                 HStack(spacing: 6) {
-                    Image(systemName: "doc.on.clipboard").font(.system(size: 12))
+                    LineIcon(.clipboardPaste)
                     Text(draft.isEmpty ? L("粘贴并检查") : L("保存并检查"))
                 }
                 .font(.system(size: 13, weight: .semibold)).foregroundStyle(.white)
@@ -380,7 +380,7 @@ struct OnboardingKeyFooter: View {
         Button(action: action) {
             HStack(spacing: 8) {
                 Text(text)
-                if arrow { Image(systemName: "arrow.right") }
+                if arrow { LineIcon(.arrowRight) }
             }
             .font(.system(size: 14, weight: .semibold)).foregroundStyle(.white)
             .padding(.horizontal, 28).frame(height: 44)

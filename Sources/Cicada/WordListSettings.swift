@@ -137,9 +137,9 @@ private struct WordRow: View {
                     .font(.system(size: 11).monospacedDigit()).foregroundStyle(Palette.tertiary)
                     .lineLimit(1).fixedSize().frame(minWidth: 64, alignment: .leading)
                 Button(action: onRemove) {
-                    Image(systemName: "trash").font(.system(size: 11)).foregroundStyle(Palette.tertiary)
+                    LineIcon(.trash2, size: 14).foregroundStyle(Palette.tertiary)
                 }
-                .buttonStyle(.plain).help(L("从词表里删掉")).opacity(hovering ? 1 : 0.35)
+                .buttonStyle(.plain).help(L("从词表里删掉")).accessibilityLabel(L("从词表里删掉")).opacity(hovering ? 1 : 0.35)
             }
             .padding(.horizontal, 16).frame(minHeight: 40)
             if let c = conflict {
@@ -182,7 +182,7 @@ private struct HeardChip: View {
             Text(text).font(.system(size: 11)).foregroundStyle(Palette.secondary)
             if hovering {
                 Button(action: onRemove) {
-                    Image(systemName: "xmark").font(.system(size: 8, weight: .bold)).foregroundStyle(Palette.tertiary)
+                    LineIcon(.close, size: 12).foregroundStyle(Palette.tertiary)
                 }
                 .buttonStyle(.plain).accessibilityLabel(L("删掉这个听错的词"))
             }

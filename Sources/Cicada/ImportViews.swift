@@ -239,8 +239,7 @@ struct RecordingPlayerBar: View {
         } else if player.ready {
             HStack(spacing: 12) {
                 Button { player.toggle() } label: {
-                    Image(systemName: player.playing ? "pause.fill" : "play.fill")
-                        .font(.system(size: 11)).foregroundStyle(.white)
+                    LineIcon(player.playing ? .pause : .play, size: 14).foregroundStyle(.white)
                         .frame(width: 28, height: 28).background(Circle().fill(Palette.ink))
                         .contentShape(Circle())
                 }
@@ -269,7 +268,7 @@ struct RecordingPlayerBar: View {
 struct ImportDropOverlay: View {
     var body: some View {
         VStack(spacing: 8) {
-            Image(systemName: "arrow.down.to.line").font(.system(size: 26, weight: .medium)).foregroundStyle(Palette.ink)
+            LineIcon(.arrowDownToLine, size: 30).foregroundStyle(Palette.ink)
             Text("松开，开始转写").font(.system(size: 15, weight: .semibold)).foregroundStyle(Palette.ink)
             Text("录音或视频，一次可放多个").font(.system(size: 12)).foregroundStyle(Palette.secondary)
         }

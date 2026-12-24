@@ -18,17 +18,17 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         case .diagnostics: L("诊断")
         }
     }
-    var icon: String {
+    var icon: Glyph {
         switch self {
-        case .overlay: "captions.bubble"
-        case .recognition: "waveform"
-        case .language: "globe"
-        case .words: "character.book.closed"
-        case .speak: "mic"
-        case .records: "gearshape"
-        case .space: "internaldrive"
-        case .ai: "key"
-        case .diagnostics: "waveform.path.ecg"
+        case .overlay: .captions
+        case .recognition: .audioLines
+        case .language: .globe
+        case .words: .bookA
+        case .speak: .mic
+        case .records: .settings
+        case .space: .hardDrive
+        case .ai: .keyRound
+        case .diagnostics: .activity
         }
     }
 }
@@ -120,7 +120,7 @@ struct PillMenu: View {
         } label: {
             HStack(spacing: 6) {
                 Text(value).font(.system(size: 13)).foregroundStyle(Palette.ink).lineLimit(1)
-                Image(systemName: "chevron.up.chevron.down").font(.system(size: 9, weight: .semibold))
+                LineIcon(.chevronsUpDown, size: 12)
                     .foregroundStyle(Palette.secondary)
             }
             .padding(.horizontal, 10).frame(height: 28)
@@ -172,10 +172,10 @@ struct ShortcutField: View {
             HStack(spacing: 6) {
                 if current != standard && !recording {
                     Button { error = model.setShortcut(standard, for: role) } label: {
-                        Image(systemName: "arrow.counterclockwise").font(.system(size: 11, weight: .semibold))
+                        LineIcon(.rotateCcw, size: 14)
                             .foregroundStyle(Palette.secondary).frame(width: 24, height: 24).contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain).help("恢复默认（\(standard.display)）")
+                    .buttonStyle(.plain).help("恢复默认（\(standard.display)）").accessibilityLabel("恢复默认（\(standard.display)）")
                 }
                 Button { recording ? stop() : start() } label: {
                     HStack(spacing: 4) {
@@ -261,8 +261,7 @@ struct HealthMark: View {
     var body: some View {
         ZStack {
             Circle().fill(onTint ? Color.white : !ok ? Palette.accentPale : on ? Palette.okPale : Palette.fill)
-            Image(systemName: !ok ? "exclamationmark" : on ? "checkmark" : "minus")
-                .font(.system(size: 9, weight: .bold))
+            LineIcon(!ok ? .circleAlert : on ? .check : .minus, size: 12)
                 .foregroundStyle(!ok ? Palette.accent : on ? Palette.ok : Palette.tertiary)
         }
         .frame(width: 20, height: 20)
@@ -348,7 +347,7 @@ struct MicSetupCard: View {
             ZStack {
                 Circle().fill(done ? Palette.ink : active ? Palette.accentPale : Palette.ground)
                 if done {
-                    Image(systemName: "checkmark").font(.system(size: 10, weight: .bold)).foregroundStyle(.white)
+                    LineIcon(.check, size: 14).foregroundStyle(.white)
                 } else if active {
                     ProgressView().controlSize(.mini)
                 } else {
@@ -444,7 +443,7 @@ struct SettingsView: View {
                 }
                 Button { model.settingsSection = s } label: {
                     HStack(spacing: 10) {
-                        Image(systemName: s.icon).font(.system(size: 13))
+                        LineIcon(s.icon)
                             .foregroundStyle(on ? Palette.accent : Palette.secondary).frame(width: 18)
                         Text(s.title).font(.system(size: 13, weight: on ? .semibold : .regular)).foregroundStyle(Palette.ink)
                             .lineLimit(1).minimumScaleFactor(0.85)
@@ -582,7 +581,7 @@ struct SettingsView: View {
                 Spacer(minLength: 8)
                 Button { model.speakTestShown = true } label: {
                     HStack(spacing: 5) {
-                        Image(systemName: "play.fill").font(.system(size: 9))
+                        LineIcon(.play, size: 12)
                         Text("试一句").font(.system(size: 12, weight: .semibold))
                     }
                     .foregroundStyle(ok ? Color.white : Palette.ink).padding(.horizontal, 12).frame(height: 28)

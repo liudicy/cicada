@@ -25,7 +25,7 @@ struct SpeakerLibraryView: View {
 
             if profiles.isEmpty {
                 VStack(spacing: 8) {
-                    Image(systemName: "person.2.badge.key").font(.system(size: 26)).foregroundStyle(Palette.tertiary)
+                    LineIcon(.usersRound, size: 30).foregroundStyle(Palette.tertiary)
                     Text(L("还没有记住的人")).font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.ink)
                     Text(L("在会议里点一个说话人，选“记住这个声音”，下次就会自动认出。"))
                         .font(.system(size: 11)).foregroundStyle(Palette.tertiary)

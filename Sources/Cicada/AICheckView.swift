@@ -106,14 +106,14 @@ struct AICheckSteps: View {
     private func isFailed(_ s: AICheck.State) -> Bool { if case .fail = s { true } else { false } }
 
     @ViewBuilder private func icon(_ s: AICheck.State) -> some View {
-        let (symbol, fg, bg): (String, Color, Color) = switch s {
-        case .ok: ("checkmark", Palette.ok, Palette.okPale)
-        case .fail: ("xmark", Palette.error, Palette.errorPale)
-        case .busy: ("exclamationmark", Palette.warn, Palette.warnPale)
-        case .running: ("ellipsis", Palette.accentInk, Palette.accentPale)
-        case .skipped, .untested: ("minus", Palette.tertiary, Palette.fill)
+        let (symbol, fg, bg): (Glyph, Color, Color) = switch s {
+        case .ok: (.check, Palette.ok, Palette.okPale)
+        case .fail: (.close, Palette.error, Palette.errorPale)
+        case .busy: (.circleAlert, Palette.warn, Palette.warnPale)
+        case .running: (.ellipsis, Palette.accentInk, Palette.accentPale)
+        case .skipped, .untested: (.minus, Palette.tertiary, Palette.fill)
         }
-        Image(systemName: symbol).font(.system(size: 9, weight: .bold)).foregroundStyle(fg)
+        LineIcon(symbol, size: 12).foregroundStyle(fg)
             .frame(width: 20, height: 20).background(Circle().fill(bg))
     }
 }

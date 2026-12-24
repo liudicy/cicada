@@ -315,10 +315,10 @@ struct NotesWindowView: View {
                         }
                         .buttonStyle(.plain).help("结束这场会议").padding(.trailing, 4)
                     }
-                    iconButton(wide ? "rectangle.split.2x1.fill" : "rectangle.split.2x1", help: wide ? L("收窄") : L("纪要和原话并排")) {
+                    iconButton(wide ? .panelRightClose : .panelRightOpen, help: wide ? L("收窄") : L("纪要和原话并排")) {
                         setWidth(wide ? 460 : 820, nil)
                     }
-                    iconButton("minus", help: L("收成小卡")) { collapse() }
+                    iconButton(.minus, help: L("收成小卡")) { collapse() }
                 }
                 HStack(alignment: .top, spacing: 6) {
                     FlowLayout(spacing: 6) {
@@ -386,7 +386,7 @@ struct NotesWindowView: View {
 
     private var searchField: some View {
         HStack(spacing: 6) {
-            Image(systemName: "magnifyingglass").font(.system(size: 13)).foregroundStyle(Palette.tertiary)
+            LineIcon(.search).foregroundStyle(Palette.tertiary)
             TextField("在文字记录中搜索  ⌘F", text: $query).textFieldStyle(.plain).font(.system(size: 13))
                 .focused($searchFocused)
                 .onSubmit { step(1) }
@@ -394,9 +394,9 @@ struct NotesWindowView: View {
             if !query.isEmpty {
                 Text(matches.isEmpty ? L("无结果") : "\(currentIndex + 1) / \(matches.count)")
                     .font(.system(size: 12).monospacedDigit()).foregroundStyle(Palette.tertiary)
-                iconButton("chevron.up", help: L("上一个")) { step(-1) }.disabled(matches.isEmpty)
-                iconButton("chevron.down", help: L("下一个")) { step(1) }.disabled(matches.isEmpty)
-                iconButton("xmark", help: L("清除")) { query = "" }
+                iconButton(.chevronUp, help: L("上一个")) { step(-1) }.disabled(matches.isEmpty)
+                iconButton(.chevronDown, help: L("下一个")) { step(1) }.disabled(matches.isEmpty)
+                iconButton(.close, help: L("清除")) { query = "" }
             }
         }
         .padding(.leading, 12).padding(.trailing, 2).frame(height: 34)
@@ -427,9 +427,9 @@ struct NotesWindowView: View {
         .buttonStyle(.plain)
     }
 
-    private func iconButton(_ name: String, help: String, action: @escaping () -> Void) -> some View {
+    private func iconButton(_ name: Glyph, help: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: name).font(.system(size: 13)).foregroundStyle(Palette.secondary)
+            LineIcon(name).foregroundStyle(Palette.secondary)
                 .frame(width: 30, height: 30).contentShape(Rectangle())
         }
         .buttonStyle(.plain).help(help).accessibilityLabel(help)
@@ -477,7 +477,7 @@ struct NotesWindowView: View {
                     Text("只改这一场，默认值在 设置 › 语言").font(.system(size: 12)).foregroundStyle(Palette.tertiary)
                 }
                 Spacer()
-                iconButton("xmark", help: L("收起")) { languageOpen = false }
+                iconButton(.close, help: L("收起")) { languageOpen = false }
             }
             VStack(alignment: .leading, spacing: 6) {
                 Text("对方说").font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.secondary)
@@ -541,7 +541,7 @@ struct NotesWindowView: View {
                     if session != nil && engine.state == .updating {
                         ProgressView().controlSize(.small)
                     } else if session != nil {
-                        Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.accent)
+                        LineIcon(.circleCheck).foregroundStyle(Palette.accent)
                     }
                     Text(endedText).font(.system(size: 13, weight: .semibold)).lineLimit(2)
                 }
@@ -855,7 +855,7 @@ struct NotesWindowView: View {
                 }
                 Spacer()
                 capturableBadge
-                iconButton("arrow.up.left.and.arrow.down.right", help: L("展开纪要")) { setWidth(460, 760) }
+                iconButton(.expand, help: L("展开纪要")) { setWidth(460, 760) }
             }
             if live, let p = model.ending {
                 MeetingEndingStrip(model: model, pending: p, compact: true)
@@ -905,7 +905,7 @@ struct NotesWindowView: View {
                         HStack {
                             Text(addedLabel).font(.system(size: 13, weight: .semibold)).lineLimit(1)
                             Spacer(minLength: 4)
-                            Image(systemName: "chevron.right").font(.system(size: 12, weight: .bold))
+                            LineIcon(.chevronRight)
                         }
                         .foregroundStyle(Palette.accentInk)
                         .padding(.horizontal, 14).frame(height: 40)

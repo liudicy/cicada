@@ -82,7 +82,7 @@ struct SpeakTestView: View {
         let talking = tester.phase == .talking
         return HStack(spacing: 12) {
             HStack(spacing: 8) {
-                if talking { LiveDot() } else { Image(systemName: "mic.fill").font(.system(size: 13)) }
+                if talking { LiveDot() } else { LineIcon(.mic) }
                 Text(talking ? L("松开就发送") : L("按住说话")).font(.system(size: 13, weight: .semibold))
             }
             .foregroundStyle(talking ? Palette.accentInk : Color.white)
@@ -155,8 +155,8 @@ struct SpeakTestView: View {
                     ZStack {
                         Circle().fill(s.state == 3 ? Palette.accent : s.state == 2 ? Palette.ink : s.state == 1 ? Palette.accentPale : Palette.fill)
                         switch s.state {
-                        case 3: Image(systemName: "xmark").font(.system(size: 9, weight: .bold)).foregroundStyle(.white)
-                        case 2: Image(systemName: "checkmark").font(.system(size: 9, weight: .bold)).foregroundStyle(.white)
+                        case 3: LineIcon(.close, size: 12).foregroundStyle(.white)
+                        case 2: LineIcon(.check, size: 12).foregroundStyle(.white)
                         case 1: ProgressView().controlSize(.mini)
                         default: Text("\(i + 1)").font(.system(size: 10, weight: .bold)).foregroundStyle(Palette.tertiary)
                         }
@@ -208,8 +208,7 @@ struct SpeakTestView: View {
                 Button { tester.play(r.heardURL) } label: {
                     ZStack {
                         Circle().fill(Palette.accent)
-                        Image(systemName: tester.playing == r.heardURL ? "stop.fill" : "play.fill")
-                            .font(.system(size: 13)).foregroundStyle(.white)
+                        LineIcon(tester.playing == r.heardURL ? .stop : .play, size: 14).foregroundStyle(.white)
                     }
                     .frame(width: 40, height: 40)
                 }
@@ -270,7 +269,7 @@ struct SpeakTestView: View {
         VStack(alignment: .leading, spacing: 3) {
             Text(title).font(.system(size: 11)).foregroundStyle(Palette.secondary)
             HStack(spacing: 4) {
-                Image(systemName: ok ? "checkmark" : "exclamationmark.triangle.fill").font(.system(size: 11, weight: .bold))
+                LineIcon(ok ? .check : .triangleAlert, size: 14)
                     .foregroundStyle(ok ? Palette.ok : Palette.accent)
                 Text(value).font(.system(size: 14, weight: .bold)).lineLimit(1).minimumScaleFactor(0.8)
             }

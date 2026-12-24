@@ -144,7 +144,7 @@ struct SpeakerEditor: View {
                     Spacer()
                     if inline {
                         Button(action: close) {
-                            Image(systemName: "xmark").font(.system(size: 11, weight: .semibold)).foregroundStyle(Palette.secondary)
+                            LineIcon(.close, size: 14).foregroundStyle(Palette.secondary)
                                 .frame(width: 24, height: 24).contentShape(Rectangle())
                         }
                         .buttonStyle(.plain).help("收起").accessibilityLabel(L("收起"))
@@ -192,8 +192,7 @@ struct SpeakerEditor: View {
                 }
                 if let suggestion {
                     HStack(alignment: .top, spacing: 8) {
-                        Image(systemName: "person.crop.circle.badge.checkmark")
-                            .font(.system(size: 13)).foregroundStyle(Palette.accentInk)
+                        LineIcon(.userRoundCheck).foregroundStyle(Palette.accentInk)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(L("声纹库：可能是 \(suggestion.name)（\(Int((suggestion.similarity * 100).rounded()))%）"))
                                 .font(.system(size: 11, weight: .semibold)).foregroundStyle(Palette.ink)
@@ -215,8 +214,7 @@ struct SpeakerEditor: View {
                     .background(RoundedRectangle(cornerRadius: 8).fill(Palette.accentPale.opacity(0.55)))
                 } else if let known = s.voiceProfiles?[String(voice)] {
                     HStack(alignment: .top, spacing: 8) {
-                        Image(systemName: "person.crop.circle.badge.checkmark")
-                            .font(.system(size: 13)).foregroundStyle(Palette.accentInk)
+                        LineIcon(.userRoundCheck).foregroundStyle(Palette.accentInk)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(L("声纹库：\(known.name)"))
                                 .font(.system(size: 11, weight: .semibold)).foregroundStyle(Palette.ink)
@@ -239,7 +237,7 @@ struct SpeakerEditor: View {
                             model.rememberSpeaker(session: s.id, voice: voice, name: draft.isEmpty ? nil : draft)
                         } label: {
                             HStack(spacing: 5) {
-                                Image(systemName: "person.badge.plus").font(.system(size: 10))
+                                LineIcon(.userRoundPlus, size: 14)
                                 Text(model.speakerMemoryBusy ? L("正在记住…") : L("记住这个声音"))
                                     .font(.system(size: 11, weight: .semibold))
                             }
