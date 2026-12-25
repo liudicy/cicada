@@ -113,6 +113,7 @@ final class NotesEngine: ObservableObject {
     let ling: LingClient
     let store: SessionStore
     var language: (_ sessionID: String) -> String = { _ in "Simplified Chinese" }
+    var vocabulary: () -> [String] = { [] }
 
     private var sessionID: String?
     private(set) var shownID: String?
@@ -260,10 +261,11 @@ final class NotesEngine: ObservableObject {
         let names = TranscriptExport.voices ? SpeakerLabels.names(session) : [:]
         let known = SpeakerLabels.knownVoices(session)
         let frozen = final || fresh ? 0 : max(0, base.topics.count - Self.editableTopics)
-        let prompt = Self.prompt(notes: base, lines: lines, from: from, language: lang, final: final, names: names, frozen: frozen, known: known)
+        let vocab = vocabulary()
+        let prompt = Self.prompt(notes: base, lines: lines, from: from, language: lang, final: final, names: names, frozen: frozen, known: known, vocabulary: vocab)
         let started = Date()
         do {
-            var next = final ? await longFinal(lines, names: names, known: known, language: lang, startedAt: session.lines.first?.t ?? 0) : nil
+            var next = final ? await longFinal(lines, names: names, known: known, language: lang, vocabulary: vocab, startedAt: session.lines.first?.t ?? 0) : nil
             for attempt in 1...(final || fresh ? 2 : 1) where next == nil {
                 let raw = try await ling.chat(content: prompt, instruction: "Update the notes. Write them in \(lang).",
                                               priority: .notes, json: true, maxTokens: 6000, timeout: 90, patient: final)
@@ -316,7 +318,7 @@ final class NotesEngine: ObservableObject {
     }
 
     private func longFinal(_ lines: [TranscriptLine], names: [Int: String], known: Set<Int>, language lang: String,
-                           startedAt: Double) async -> MeetingNotes? {
+                           vocabulary vocab: [String], startedAt: Double) async -> MeetingNotes? {
         let parts = Self.parts(lines)
         guard parts.count > 1 else { return nil }
         let started = Date()
@@ -325,7 +327,7 @@ final class NotesEngine: ObservableObject {
         await withTaskGroup(of: (Int, String?).self) { group in
             for (i, range) in parts.enumerated() {
                 let prompt = Self.prompt(notes: MeetingNotes(), lines: Array(lines.prefix(range.upperBound)), from: range.lowerBound,
-                                         language: lang, final: true, names: names, part: (i + 1, parts.count), known: known)
+                                         language: lang, final: true, names: names, part: (i + 1, parts.count), known: known, vocabulary: vocab)
                 group.addTask { [ling] in
                     let raw = try? await ling.chat(content: prompt, instruction: "Write the notes for this part. Write them in \(lang).",
                                                    priority: .notes, json: true, maxTokens: 6000, timeout: 90)
@@ -534,7 +536,7 @@ final class NotesEngine: ObservableObject {
 
     static func prompt(notes: MeetingNotes, lines: [TranscriptLine], from: Int, language: String, final: Bool,
                        names: [Int: String] = [:], frozen: Int = 0, part: (index: Int, of: Int)? = nil,
-                       known: Set<Int> = []) -> String {
+                       known: Set<Int> = [], vocabulary: [String] = []) -> String {
         let numbers = TranscriptExport.voices ? SpeakerLabels.numbers(lines, known: known) : [:]
         func line(_ i: Int) -> String {
             let l = lines[i]
@@ -559,6 +561,10 @@ final class NotesEngine: ObservableObject {
                     + notes.topics.prefix(frozen).map { "- \(clock($0.start)) \($0.title): \($0.summary)" }.joined(separator: "\n") + "\n\n"
             }
             p += "Current notes (JSON\(frozen > 0 ? ", latest topics only" : "")):\n\(current)\n\n"
+        }
+        if !vocabulary.isEmpty {
+            p += "User glossary (prefer these exact spellings when a name or term matches, especially when misheard as shown):\n"
+                + vocabulary.prefix(60).joined(separator: "\n") + "\n\n"
         }
         if context < from {
             p += "Already covered (context only):\n" + (context..<from).map(line).joined(separator: "\n") + "\n\n"

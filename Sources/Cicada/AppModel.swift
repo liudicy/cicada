@@ -34,6 +34,7 @@ final class AppModel: ObservableObject {
     }
     @Published var speakTestShown = false
     @Published var noteEdit: NoteEdit?
+    @Published var termEdit: TermEdit?
     @Published var speakAsking = false
     @Published var micUsers: [MicUser] = []
     lazy var systemMic = SystemMic(settings: settings)
@@ -267,10 +268,12 @@ final class AppModel: ObservableObject {
             }
         }
         translator.glossary = { [weak self] in self?.notes.glossary ?? [] }
+        notes.vocabulary = { [weak self] in self?.vocabulary.promptLines() ?? [] }
         translator.fixContext = { [weak self] text in self?.fixes.context(for: text) }
         translator.onFixes = { [weak self] text, edits in self?.fixes.received(text, edits) }
         fixes.onLineFixed = { [weak self] id, line in self?.lineFixed(id, line) }
         fixes.onChange = { [weak self] in self?.objectWillChange.send() }
+        vocabulary.onChange = { [weak self] in self?.objectWillChange.send() }
         Recognition.cloudHear = { [weak self] wav, seconds, locale in
             guard let self else { return nil }
             let hint = sourceLanguages.first { $0.locale == locale }?.code

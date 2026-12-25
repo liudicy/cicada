@@ -224,6 +224,66 @@ final class LiveFixes: ObservableObject {
         return targets.count
     }
 
+    // MARK: 专有名词与词表
+
+    func matchCount(of from: String, in id: String) -> Int {
+        let a = from.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !a.isEmpty, let s = store.session(id) else { return 0 }
+        return s.lines.filter { $0.shown.contains(a) }.count
+    }
+
+    @discardableResult
+    func addTermToVocabulary(word: String, heard: [String], in id: String) -> Vocabulary.SaveOutcome {
+        let w = word.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !w.isEmpty else { return .invalid }
+        guard vocabulary.status(of: w, heard: heard) != .saved else { return .unchanged }
+        remember(id, lines: [])
+        let outcome = vocabulary.saveTerm(word: w, heard: heard, source: "user")
+        switch outcome {
+        case .added:
+            debugLog("vocab: added term \(w)")
+            say(L("已加入词表：\(w)"))
+        case .updated:
+            debugLog("vocab: updated term \(w)")
+            say(L("已补充到词表：\(w)"))
+        case .unchanged, .invalid:
+            _ = undoStack.popLast()
+        }
+        return outcome
+    }
+
+    @discardableResult
+    func replaceTerm(from: String, to: String, heard: [String] = [], in id: String, addToVocab: Bool) -> Int {
+        let a = from.trimmingCharacters(in: .whitespacesAndNewlines)
+        let b = to.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !b.isEmpty, let s = store.session(id) else { return 0 }
+        let targets = !a.isEmpty && a != b ? s.lines.filter { $0.shown.contains(a) } : []
+        let willSaveVocab = addToVocab && vocabulary.status(of: b, heard: heard) != .saved
+        guard !targets.isEmpty || willSaveVocab else { return 0 }
+        remember(id, lines: targets.map(\.id))
+        let fix = LineFix(from: a, to: b, user: true)
+        for t in targets {
+            let fixes = (t.fixes ?? []).filter { !($0.from == a && $0.to == b) }.map { f -> LineFix in
+                var f = f
+                if f.ask == true, f.from.contains(a) || a.contains(f.from) { f.ask = nil; f.off = true }
+                return f
+            }
+            set(fixes + [fix], line: t.id, in: id)
+        }
+        let outcome = addToVocab ? vocabulary.saveTerm(word: b, heard: heard, source: "user") : .unchanged
+        let saved = outcome == .added || outcome == .updated
+        debugLog("term replaced lines=\(targets.count) vocab=\(outcome)")
+        if !targets.isEmpty {
+            say(saved ? L("已改 \(targets.count) 处：\(a) → \(b)，记进词表")
+                      : L("已改 \(targets.count) 处：\(a) → \(b)"))
+        } else if outcome == .added {
+            say(L("已加入词表：\(b)"))
+        } else if outcome == .updated {
+            say(L("已补充到词表：\(b)"))
+        }
+        return targets.count
+    }
+
     // MARK: 撤销
 
     private func remember(_ id: String, lines: [String]) {

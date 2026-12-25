@@ -1756,3 +1756,17 @@
 "校对中 %lld/%lld" = "Proofreading %lld/%lld";
 "自动检测" = "Auto-detect";
 "下一场会议起生效" = "Applies to the next meeting";
+"已加入词表：%@" = "Added to word list: %@";
+"已补充到词表：%@" = "Updated in word list: %@";
+"点一下修改，或加入词表" = "Click to edit, or add to word list";
+"已在词表里" = "In word list";
+"补充到词表" = "Update in word list";
+"加入词表" = "Add to word list";
+"同时改掉本场转写稿中的 %lld 处" = "Also replace %lld in this transcript";
+"正确写法" = "Correct spelling";
+"简短说明（可选）" = "Short note (optional)";
+"容易听错的词" = "Misheard as";
+"原写法“%@”会自动记为原识别错词" = "“%@” will be saved as a misheard form";
+"仅保存" = "Save only";
+"保存并补充词表" = "Save & update word list";
+"保存并加入词表" = "Save & add to word list";

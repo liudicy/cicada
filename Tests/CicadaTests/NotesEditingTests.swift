@@ -43,4 +43,17 @@ import Testing
         #expect(m.todos.isEmpty)
         #expect(notes.editing(.item(9), text: "") == notes, "a row that isn't there changes nothing")
     }
+
+    @Test func editsMergesAndDeletesTerms() {
+        var n = notes
+        n.terms = [NoteTerm(name: "Morfo", note: "借贷协议", heard: ["莫拉"]),
+                   NoteTerm(name: "Morpho", note: "DeFi 协议", heard: ["莫法"])]
+        let edited = n.editingTerm(named: "Morfo", name: "Monad", note: "公链", heard: ["莫拉", "Monad", " 莫拉 "])
+        #expect(edited.terms[0] == NoteTerm(name: "Monad", note: "公链", heard: ["莫拉"]))
+        let merged = n.editingTerm(named: "Morfo", name: "Morpho", note: "借贷协议", heard: ["Morfo", "莫拉"])
+        #expect(merged.terms.count == 1)
+        #expect(merged.terms[0] == NoteTerm(name: "Morpho", note: "借贷协议", heard: ["莫法", "Morfo", "莫拉"]))
+        let deleted = n.editingTerm(named: "Morfo", name: "  ", note: "", heard: [])
+        #expect(deleted.terms.map(\.name) == ["Morpho"])
+    }
 }

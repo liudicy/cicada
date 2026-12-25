@@ -258,4 +258,14 @@ import Testing
         #expect(!md.contains("****"))
         #expect(md.contains("**\(L("为什么"))**"))
     }
+
+    @Test func promptIncludesUserVocabularyWhenProvided() {
+        let lines = [TranscriptLine(id: "1", t: 10, speaker: "them", src: "我们聊聊莫拉协议", dst: nil, srcLang: "zh-CN", dstLang: "en")]
+        let withoutVocab = NotesEngine.prompt(notes: MeetingNotes(), lines: lines, from: 0, language: "Simplified Chinese", final: true)
+        #expect(!withoutVocab.contains("User glossary"))
+        let withVocab = NotesEngine.prompt(notes: MeetingNotes(), lines: lines, from: 0, language: "Simplified Chinese", final: true,
+                                           vocabulary: ["Morpho (heard as 莫拉)"])
+        #expect(withVocab.contains("User glossary"))
+        #expect(withVocab.contains("Morpho (heard as 莫拉)"))
+    }
 }

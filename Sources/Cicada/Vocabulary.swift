@@ -50,6 +50,61 @@ final class Vocabulary: ObservableObject {
         return terms.contains { Self.key($0.word) == w && $0.heard.contains { Self.key($0) == h } }
     }
 
+    enum TermStatus: Equatable {
+        case absent
+        case partial
+        case saved
+    }
+
+    enum SaveOutcome: Equatable {
+        case added
+        case updated
+        case unchanged
+        case invalid
+    }
+
+    func status(of word: String, heard: [String] = []) -> TermStatus {
+        let w = word.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !w.isEmpty else { return .absent }
+        let wk = Self.key(w)
+        guard let existing = terms.first(where: { Self.key($0.word) == wk }) else { return .absent }
+        let known = Set(existing.heard.map(Self.key))
+        let hasNew = heard.contains { raw in
+            let h = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            let hk = Self.key(h)
+            return !h.isEmpty && h.count <= 40 && hk != wk && !known.contains(hk)
+        }
+        return hasNew ? .partial : .saved
+    }
+
+    @discardableResult
+    func saveTerm(word: String, heard: [String] = [], source: String = "user") -> SaveOutcome {
+        let w = word.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !w.isEmpty, w.count <= 40,
+              !w.contains(where: { $0.isNewline || $0.unicodeScalars.contains { $0.properties.generalCategory == .control } })
+        else { return .invalid }
+        let wk = Self.key(w)
+        var seen: Set<String> = [wk]
+        var cleanHeard: [String] = []
+        for raw in heard {
+            let h = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            let hk = Self.key(h)
+            if !h.isEmpty, h.count <= 40, seen.insert(hk).inserted { cleanHeard.append(h) }
+        }
+        if let i = terms.firstIndex(where: { Self.key($0.word) == wk }) {
+            var added = false
+            for h in cleanHeard where !terms[i].heard.contains(where: { Self.key($0) == Self.key(h) }) {
+                terms[i].heard.append(h)
+                added = true
+            }
+            if added { save(); return .updated }
+            return .unchanged
+        }
+        terms.append(Term(word: w, heard: cleanHeard, source: source))
+        save()
+        return .added
+    }
+
     func confirm(heard: String, word: String, source: String = "live") {
         if !heard.isEmpty {
             guard let l = Self.learnable(heard: heard, word: word),

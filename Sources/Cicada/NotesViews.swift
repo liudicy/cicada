@@ -16,11 +16,12 @@ struct NotesContentView: View {
     var onJump: (Double) -> Void = { _ in }
     var fixTerms: AnyView? = nil
     var editing: NotesEditHooks? = nil
+    var termActions: TermActions? = nil
 
     var body: some View {
         if document {
             DocumentNotesView(notes: notes, fresh: fresh, live: live, updating: updating, endedAt: endedAt, onJump: onJump,
-                              editing: editing)
+                              editing: editing, termActions: termActions)
         } else {
             cards
         }
@@ -80,7 +81,7 @@ struct NotesContentView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     title(L("人名和术语"))
                     if let fixTerms { fixTerms }
-                    if !notes.terms.isEmpty { TermChips(terms: notes.terms, showHeard: true) }
+                    if !notes.terms.isEmpty { TermChips(terms: notes.terms, showHeard: true, actions: termActions) }
                 }
             }
         }
@@ -137,6 +138,7 @@ private struct DocumentNotesView: View {
     let endedAt: Double?
     let onJump: (Double) -> Void
     let editing: NotesEditHooks?
+    let termActions: TermActions?
     @State private var hovered: NoteEdit.Target?
     @State private var draft = ""
     @State private var draftOwner = ""
@@ -193,7 +195,7 @@ private struct DocumentNotesView: View {
             if !notes.terms.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("人名和术语").font(.system(size: 12, weight: .medium)).foregroundStyle(Palette.tertiary)
-                    TermChips(terms: notes.terms, showHeard: false)
+                    TermChips(terms: notes.terms, showHeard: false, actions: termActions)
                 }
             }
         }
@@ -1132,31 +1134,193 @@ struct TermChips: View {
     static let shown = 8
     let terms: [NoteTerm]
     var showHeard = true
+    var actions: TermActions? = nil
     @State private var all = false
 
     var body: some View {
         let list = NoteTerm.ordered(terms)
         let extra = list.count - Self.shown
-        FlowLayout(spacing: 6) {
-            ForEach(all || extra <= 0 ? list : Array(list.prefix(Self.shown))) { t in
-                VStack(alignment: .leading, spacing: 1) {
-                    (Text(t.name).bold() + Text(t.note.isEmpty ? "" : " \(t.note)"))
-                        .font(.system(size: 12)).fixedSize(horizontal: false, vertical: true)
-                    if showHeard, !t.heard.isEmpty {
-                        Text("原识别 \(t.heard.prefix(2).joined(separator: "、"))")
-                            .font(.system(size: 11)).foregroundStyle(Palette.tertiary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+        let visible = all || extra <= 0 ? list : Array(list.prefix(Self.shown))
+        let editingTerm = actions?.editing.flatMap { name in list.first { $0.name == name } }
+        VStack(alignment: .leading, spacing: 10) {
+            FlowLayout(spacing: 6) {
+                ForEach(visible) { t in
+                    TermChip(term: t, showHeard: showHeard, actions: actions, selected: editingTerm?.name == t.name)
                 }
-                .padding(.horizontal, 9).padding(.vertical, 5)
-                .background(RoundedRectangle(cornerRadius: 7).fill(Palette.fill))
+                if extra > 0 {
+                    Button(all ? L("收起") : L("展开全部 \(list.count) 个")) { all.toggle() }
+                        .buttonStyle(.plain).font(.system(size: 12)).foregroundStyle(Palette.secondary)
+                        .padding(.horizontal, 6).padding(.vertical, 5)
+                }
             }
-            if extra > 0 {
-                Button(all ? L("收起") : L("展开全部 \(list.count) 个")) { all.toggle() }
-                    .buttonStyle(.plain).font(.system(size: 12)).foregroundStyle(Palette.secondary)
-                    .padding(.horizontal, 6).padding(.vertical, 5)
+            if let editingTerm, let actions, actions.canEdit {
+                TermEditorCard(term: editingTerm, actions: actions)
+                    .id(editingTerm.name)
             }
         }
+    }
+}
+
+private struct TermChip: View {
+    let term: NoteTerm
+    let showHeard: Bool
+    let actions: TermActions?
+    let selected: Bool
+    @State private var hovering = false
+
+    var body: some View {
+        let status = actions?.vocabStatus(term)
+        let canEdit = actions?.canEdit == true
+        HStack(alignment: .center, spacing: 6) {
+            VStack(alignment: .leading, spacing: 1) {
+                (Text(term.name).bold() + Text(term.note.isEmpty ? "" : " \(term.note)"))
+                    .font(.system(size: 12)).fixedSize(horizontal: false, vertical: true)
+                if showHeard, !term.heard.isEmpty {
+                    Text("原识别 \(term.heard.prefix(2).joined(separator: "、"))")
+                        .font(.system(size: 11)).foregroundStyle(Palette.tertiary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .contentShape(Rectangle())
+            .onTapGesture {
+                if canEdit { actions?.open(selected ? nil : term.name) }
+            }
+            if let actions, let status {
+                if status == .saved {
+                    LineIcon(.check, size: 11).foregroundStyle(Palette.tertiary)
+                        .help(L("已在词表里"))
+                        .accessibilityLabel(L("已在词表里"))
+                } else {
+                    Button { actions.addToVocab(term) } label: {
+                        LineIcon(.bookA, size: 12)
+                            .foregroundStyle(hovering ? Palette.link : Palette.tertiary)
+                    }
+                    .buttonStyle(.plain)
+                    .help(status == .partial ? L("补充到词表") : L("加入词表"))
+                    .accessibilityLabel(status == .partial ? L("补充到词表") : L("加入词表"))
+                }
+            }
+        }
+        .padding(.horizontal, 9).padding(.vertical, 5)
+        .background(RoundedRectangle(cornerRadius: 7).fill(selected ? Color.white : Palette.fill))
+        .overlay(RoundedRectangle(cornerRadius: 7).stroke(selected ? Palette.ink : (hovering && canEdit ? Palette.line : .clear), lineWidth: 1))
+        .onHover { hovering = $0 }
+        .help(canEdit ? L("点一下修改，或加入词表") : "")
+    }
+}
+
+private struct TermEditorCard: View {
+    let term: NoteTerm
+    let actions: TermActions
+    @State private var name = ""
+    @State private var note = ""
+    @State private var heard: [String] = []
+    @State private var newHeard = ""
+    @State private var replaceTranscript = true
+    @FocusState private var nameFocused: Bool
+
+    var body: some View {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let renamed = !trimmed.isEmpty && Vocabulary.key(trimmed) != Vocabulary.key(term.name)
+        let matches = renamed ? actions.matchCount(term.name) : 0
+        let previewHeard = renamed && !heard.contains(where: { Vocabulary.key($0) == Vocabulary.key(term.name) })
+            ? [term.name] + heard : heard
+        let status = actions.vocabStatus(NoteTerm(name: trimmed, note: note, heard: previewHeard))
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                TextField(L("正确写法"), text: $name)
+                    .textFieldStyle(.plain).focusEffectDisabled()
+                    .font(.system(size: 13, weight: .semibold))
+                    .padding(.horizontal, 9).padding(.vertical, 6)
+                    .frame(minWidth: 130, maxWidth: 200)
+                    .background(RoundedRectangle(cornerRadius: 7).fill(Color.white))
+                    .overlay(RoundedRectangle(cornerRadius: 7).stroke(nameFocused ? Palette.accent : Palette.line, lineWidth: nameFocused ? 1.5 : 1))
+                    .focused($nameFocused)
+                    .onSubmit { save(addToVocab: false) }
+                TextField(L("简短说明（可选）"), text: $note)
+                    .textFieldStyle(.plain).focusEffectDisabled()
+                    .font(.system(size: 13))
+                    .padding(.horizontal, 9).padding(.vertical, 6)
+                    .background(RoundedRectangle(cornerRadius: 7).fill(Color.white))
+                    .overlay(RoundedRectangle(cornerRadius: 7).stroke(Palette.line, lineWidth: 1))
+                    .onSubmit { save(addToVocab: false) }
+            }
+
+            VStack(alignment: .leading, spacing: 5) {
+                Text("容易听错的词").font(.system(size: 11, weight: .medium)).foregroundStyle(Palette.tertiary)
+                FlowLayout(spacing: 5) {
+                    ForEach(heard, id: \.self) { h in
+                        HStack(spacing: 3) {
+                            Text(h).font(.system(size: 11)).foregroundStyle(Palette.secondary)
+                            Button { heard.removeAll { $0 == h } } label: {
+                                LineIcon(.close, size: 11).foregroundStyle(Palette.tertiary)
+                            }
+                            .buttonStyle(.plain).accessibilityLabel(L("删掉这个听错的词"))
+                        }
+                        .padding(.horizontal, 6).padding(.vertical, 2)
+                        .background(RoundedRectangle(cornerRadius: 5).fill(Color.white))
+                        .overlay(RoundedRectangle(cornerRadius: 5).stroke(Palette.line, lineWidth: 1))
+                    }
+                    TextField(L("加一个容易听错的词"), text: $newHeard)
+                        .textFieldStyle(.plain).font(.system(size: 11)).frame(width: 125)
+                        .padding(.horizontal, 6).padding(.vertical, 2)
+                        .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(style: StrokeStyle(lineWidth: 1, dash: [3, 2])).foregroundStyle(Color(white: 0.78)))
+                        .onSubmit(appendHeard)
+                }
+                if renamed, !heard.contains(where: { Vocabulary.key($0) == Vocabulary.key(term.name) }) {
+                    Text("原写法“\(term.name)”会自动记为原识别错词")
+                        .font(.system(size: 11)).foregroundStyle(Palette.tertiary)
+                }
+            }
+
+            if matches > 0 {
+                Toggle("同时改掉本场转写稿中的 \(matches) 处", isOn: $replaceTranscript)
+                    .toggleStyle(.checkbox).font(.system(size: 12))
+            }
+
+            HStack(spacing: 8) {
+                Button(L("删除")) { actions.delete(term.name) }
+                    .buttonStyle(.plain).font(.system(size: 12)).foregroundStyle(Palette.accentInk)
+                Spacer()
+                SoftButton(L("取消")) { actions.open(nil) }
+                if status == .saved {
+                    SoftButton(L("保存"), dark: true) { save(addToVocab: false) }
+                        .disabled(trimmed.isEmpty)
+                } else {
+                    SoftButton(L("仅保存")) { save(addToVocab: false) }
+                        .disabled(trimmed.isEmpty)
+                    SoftButton(status == .partial ? L("保存并补充词表") : L("保存并加入词表"), dark: true) { save(addToVocab: true) }
+                        .disabled(trimmed.isEmpty)
+                }
+            }
+        }
+        .padding(14)
+        .background(RoundedRectangle(cornerRadius: 12).fill(Palette.raised))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Palette.line, lineWidth: 1))
+        .onAppear {
+            name = term.name
+            note = term.note
+            heard = term.heard
+            newHeard = ""
+            replaceTranscript = true
+            DispatchQueue.main.async { nameFocused = true }
+        }
+        .onExitCommand { actions.open(nil) }
+    }
+
+    private func appendHeard() {
+        let h = newHeard.trimmingCharacters(in: .whitespacesAndNewlines)
+        newHeard = ""
+        guard !h.isEmpty, h.count <= 40 else { return }
+        if !heard.contains(where: { Vocabulary.key($0) == Vocabulary.key(h) }) { heard.append(h) }
+    }
+
+    private func save(addToVocab: Bool) {
+        appendHeard()
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        let renamed = Vocabulary.key(trimmed) != Vocabulary.key(term.name)
+        actions.save(term.name, trimmed, note, heard, renamed && replaceTranscript, addToVocab)
     }
 }
 

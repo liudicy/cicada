@@ -1832,7 +1832,8 @@ struct SessionNotesView: View {
                                                        : (L("去填 key"), { model.openSettings(.ai) }))
                     }
                     NotesContentView(notes: SpeakerLabels.named(notes, SpeakerLabels.names(session)), fresh: live ? engine.fresh : [], live: live, document: true,
-                                     endedAt: session.lines.last?.t, onJump: onJump, editing: model.editHooks(session))
+                                     endedAt: session.lines.last?.t, onJump: onJump, editing: model.editHooks(session),
+                                     termActions: model.termActions(session, allowEdit: true))
                 } else if generating || (live && ling.hasKey && !session.lines.isEmpty && engine.state == .updating) {
                     NotesGeneratingView(heard: session.lines.count)
                 } else if live && ling.hasKey {

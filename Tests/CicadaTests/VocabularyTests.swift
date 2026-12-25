@@ -79,4 +79,16 @@ import Testing
         v.confirm(heard: "Uni斯图 V三", word: "Uniswap V3")
         #expect(v.knows(heard: "木娜", word: "Monad") && v.knows(heard: "Uni斯图 V三", word: "Uniswap V3"))
     }
+
+    @Test func saveTermAndStatusTrackNewAndMergedHeardForms() {
+        let v = Vocabulary(url: nil)
+        #expect(v.status(of: "Morpho", heard: ["莫拉"]) == .absent)
+        #expect(v.saveTerm(word: "Morpho", heard: ["莫拉", "Morpho"]) == .added)
+        #expect(v.status(of: "Morpho", heard: ["莫拉"]) == .saved)
+        #expect(v.status(of: "Morpho", heard: ["莫拉", "莫法"]) == .partial)
+        #expect(v.saveTerm(word: "morpho", heard: ["莫拉", "莫法"]) == .updated)
+        #expect(v.status(of: "Morpho", heard: ["莫法"]) == .saved)
+        #expect(v.saveTerm(word: "Morpho", heard: ["莫法"]) == .unchanged)
+        #expect(v.saveTerm(word: "   ", heard: ["莫法"]) == .invalid)
+    }
 }

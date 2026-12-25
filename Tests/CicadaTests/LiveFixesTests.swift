@@ -117,4 +117,22 @@ import Testing
         #expect(line(store, id, "l0").fixes == [LineFix(from: "卡店", to: "卡点")])
         #expect(line(store, id, "l1").fixes == nil)
     }
+
+    @Test func addTermAndReplaceTermSupportUndo() {
+        let (fx, store, id) = setup(["今天讨论 Morfo 方案", "Morfo 的利率设计"])
+        #expect(fx.matchCount(of: "Morfo", in: id) == 2)
+        let changed = fx.replaceTerm(from: "Morfo", to: "Morpho", heard: ["Morfo", "莫拉"], in: id, addToVocab: true)
+        #expect(changed == 2)
+        #expect(line(store, id, "l0").shown == "今天讨论 Morpho 方案")
+        #expect(line(store, id, "l1").shown == "Morpho 的利率设计")
+        #expect(fx.vocabulary.status(of: "Morpho", heard: ["Morfo", "莫拉"]) == .saved)
+        fx.undo()
+        #expect(line(store, id, "l0").shown == "今天讨论 Morfo 方案")
+        #expect(fx.vocabulary.status(of: "Morpho") == .absent)
+
+        #expect(fx.addTermToVocabulary(word: "Pendle", heard: ["潘多"], in: id) == .added)
+        #expect(fx.vocabulary.status(of: "Pendle", heard: ["潘多"]) == .saved)
+        fx.undo()
+        #expect(fx.vocabulary.status(of: "Pendle") == .absent)
+    }
 }
