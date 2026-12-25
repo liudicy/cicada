@@ -171,14 +171,14 @@ struct MenuPanelView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 6) {
                         Text(appDisplayName).font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.ink)
-                        if let dev = DevBuild.label {
+                        if DevBuild.fork == nil, let dev = DevBuild.label {
                             Text("DEV").font(.system(size: 9, weight: .heavy)).foregroundStyle(.white)
                                 .padding(.horizontal, 5).padding(.vertical, 1)
                                 .background(Capsule().fill(Palette.ink))
                                 .help(dev)
                         }
                     }
-                    if let dev = DevBuild.label {
+                    if DevBuild.fork == nil, let dev = DevBuild.label {
                         Text(dev).font(.system(size: 10).monospaced()).foregroundStyle(Palette.tertiary).lineLimit(1)
                     }
                     HStack(spacing: 6) {

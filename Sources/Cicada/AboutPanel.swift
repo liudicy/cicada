@@ -29,7 +29,11 @@ enum AboutPanel {
         note[.foregroundColor] = NSColor.secondaryLabelColor
         note[.font] = NSFont.systemFont(ofSize: 10)
         text.append(NSAttributedString(string: "\n" + L("声纹模型：WeSpeaker ResNet34-LM（VoxCeleb），CC BY 4.0"), attributes: note))
-        if let dev = DevBuild.label {
+        if let fork = DevBuild.fork {
+            var secondary = plain
+            secondary[.foregroundColor] = NSColor.secondaryLabelColor
+            text.append(NSAttributedString(string: "\nMOD · \(fork)", attributes: secondary))
+        } else if let dev = DevBuild.label {
             var secondary = plain
             secondary[.foregroundColor] = NSColor.secondaryLabelColor
             text.append(NSAttributedString(string: "\nDEV · \(dev)", attributes: secondary))

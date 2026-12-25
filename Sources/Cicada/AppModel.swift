@@ -2753,11 +2753,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
             button.image = BrandImage.menuBar(live: false)
             if DevBuild.isDev {
                 button.imagePosition = .imageLeading
-                button.attributedTitle = NSAttributedString(string: " DEV", attributes: [
+                button.attributedTitle = NSAttributedString(string: DevBuild.fork != nil ? " MOD" : " DEV", attributes: [
                     .font: NSFont.systemFont(ofSize: 9, weight: .heavy),
                     .baselineOffset: 1,
                 ])
-                button.toolTip = "\(appDisplayName) · \(DevBuild.label ?? "")"
+                button.toolTip = DevBuild.fork.map { "\(appDisplayName) \($0)" } ?? "\(appDisplayName) · \(DevBuild.label ?? "")"
             }
             button.action = #selector(togglePopover)
             button.target = self
